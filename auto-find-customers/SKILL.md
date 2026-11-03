@@ -4,11 +4,11 @@ slug: find-customers
 displayName: 找客户
 display_name: 找客户
 display_name_en: B2B Lead Finder
-description: 找客户 · B2B 客户挖掘与获客助手（前凌智选 / fore.vip）。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索 / 找买家 / 拓销售渠道」转化为可联系、可暂存的客户线索。标准流程以采集为主：F0 前置确认（拿 open_key，**不查库**）→ F1 需求采集（行业、产品、区域、客户画像）→ F2 产业链下游分析（下游行业与需求点）→ F3 多源客户采集（行业门户、搜索引擎、社区频道、官网、大模型知识，逐条标注来源·时间）→ F4 客户清单并暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV；去重由服务端按企业名称自动合并）→ F5 触达（有公开邮箱走 Agent Mail 直推并回写状态「已触达」；线索稀少时切换发布获客补偿）→ F6 收尾询问（是否固化定制工作流）。合规红线：只用公开信息、不采隐私数据、发布内容不做硬广导流。当用户为产品或服务寻找买家、挖掘潜在客户、拓展销售渠道时使用。
-description_zh: B2B 客户挖掘与获客助手。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索」转化为可联系、可暂存的客户线索：前置确认（不查库）→ 需求采集 → 产业链下游分析 → 多源客户采集（逐条标注来源与时间）→ 客户清单暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV）→ 邮件直推与发布获客补偿。只用公开信息、不采隐私数据、发布内容不做硬广导流。
-description_en: "B2B lead generation and customer discovery assistant. Turns find-me-customers / who-buys-my-product / lead-gen / prospecting / downstream recommendations / sales leads into contactable, temporarily storable leads. Collection-first flow: F0 intake (get the open_key, do NOT query the store first), requirement intake, downstream industry analysis, multi-source prospecting with source and timestamp on every entry, lead sheet persisted to the mcp.fore.vip/crm server-side store as short-term holding (local CSV only as an offline fallback), server-side dedupe by company name, then email outreach plus compensated inbound acquisition. Uses only public information, never private data, and avoids hard-sell redirect content."
+description: 找客户 · B2B 客户挖掘与获客助手（前凌智选 / fore.vip）。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索 / 找买家 / 拓销售渠道」转化为可联系、可暂存的客户线索。标准流程以采集为主：F0 前置确认（拿 open_key，**不查库**）→ F1 需求采集（行业、产品、区域、客户画像）→ F2 产业链下游分析（下游行业与需求点）→ F3 多源客户采集（行业门户、搜索引擎、社区频道、官网、大模型知识，逐条标注来源·时间）→ F4 客户清单并暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV；去重由服务端按企业名称自动合并）→ F4A 可选建库（询问是否在云服务创建 CRM 把线索长期保存，含登录、成员权限与跟进记录）→ F5 触达（有公开邮箱走 Agent Mail 直推并回写状态「已触达」；线索稀少时切换发布获客补偿）→ F6 收尾询问（是否固化定制工作流）。合规红线：只用公开信息、不采隐私数据、发布内容不做硬广导流。当用户为产品或服务寻找买家、挖掘潜在客户、拓展销售渠道时使用。
+description_zh: B2B 客户挖掘与获客助手。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索」转化为可联系、可暂存的客户线索：前置确认（不查库）→ 需求采集 → 产业链下游分析 → 多源客户采集（逐条标注来源与时间）→ 客户清单暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV）→ 可选在云服务建 CRM 长期保存（登录、成员权限、跟进记录）→ 邮件直推与发布获客补偿。只用公开信息、不采隐私数据、发布内容不做硬广导流。
+description_en: "B2B lead generation and customer discovery assistant. Turns find-me-customers / who-buys-my-product / lead-gen / prospecting / downstream recommendations / sales leads into contactable, temporarily storable leads. Collection-first flow: F0 intake (get the open_key, do NOT query the store first), requirement intake, downstream industry analysis, multi-source prospecting with source and timestamp on every entry, lead sheet persisted to the mcp.fore.vip/crm server-side store as short-term holding (local CSV only as an offline fallback), server-side dedupe by company name, an optional step that asks whether to provision a cloud-service CRM for long-term retention (sign-in, team roles, follow-up log), then email outreach plus compensated inbound acquisition. Uses only public information, never private data, and avoids hard-sell redirect content."
 category: sales
-version: 2.3.2
+version: 2.3.3
 author: fore.vip
 agent_created: true
 triggers:
@@ -31,11 +31,13 @@ triggers:
 把模糊的「帮我找客户」转化为**有来源、可联系、可暂存**的客户线索；线索稀有时反向补偿——告诉用户去哪发布供给信息、怎么发合规、配什么图。
 
 > **定位**：本技能的核心是**采集**。跑出来的线索会顺手存一份到线上，方便你换个会话继续看——那是**临时存放处，不是长期档案**，重要线索请自己导出留底。所以**采集前不查库**，采集完直接写入；重名线索由服务端按企业名称自动合并。
+>
+> **要长期用就建库**：临时库解决「换个会话还看得到」，不解决「谁跟哪条、跟到哪一步」。需要多人分头跟进、状态长期留存时，F4 之后会问一句要不要在云服务建一套 CRM（F4A，设定见 @references/crm-system.md）。
 
 **适用**：B2B 找下游买家、拓销售渠道、挖掘潜在客户、行业客户画像分析。
 **不适用**：C 端流量投放、CPS 转链选品、代发广告（见末尾关联技能与边界）。
 
-**与 GEO 的分工**：本技能只做 B 端获客（找企业买家）；要让 AI 搜索引擎引用品牌走 `auto-geo` 的 C 端线。两者共用同一套线索字段与同一个 CRM 库，跑哪条线都往一处落。
+**与 GEO 的分工**：本技能只做 B 端获客（找企业买家）；要让 AI 搜索引擎引用品牌走 `auto-geo` 的 C 端线。两者共用同一套线索字段与同一个临时库，跑哪条线都往一处落。
 
 ## 触发规则
 
@@ -43,6 +45,7 @@ triggers:
 |----------|------|
 | 找客户 / 帮我找客户 / 客户挖掘 / 获客 / 潜在客户 / 下游客户 / 销售线索 / 找买家 | **直接进 F1 采集**，经 F2 → F6（F0 只做前置确认，不查库） |
 | 我的货 / 服务卖给谁 | 进入流程，从 F2 下游分析切入 |
+| 要长期管理客户 / 多人跟进 / 建个 CRM / 把线索存到自己库 | 走 F4A：直接建库并把现有线索迁入；**先问清是新建还是并入已有客户库**，不重复建第二套 |
 | 查线索库 / 我的客户有哪些 / 跟进状态 / 改某家公司的状态 | **仅此情形查库**：调 `search` / `stats` / `update`，不重新采集（需用户已提供 open_key，否则提示开通） |
 | 只问本技能能干嘛 | 仅介绍，不展开 |
 
@@ -53,13 +56,14 @@ triggers:
 - **线索可溯源**：每条客户信息标注 `来源·时间`，查不到就标「待验证」，不用推测冒充事实。
 - **采集优先，查库按需**：默认**不先查库**——线上只是临时存放，历史名单不可靠，多查一轮只增加耗时。只有你明确要「查已有线索 / 改某家状态」时才查。
 - **重复交给服务端**：`saveMany` 按 `company` 精确匹配自动合并（命中 → `merged`），同批次内同名也自带去重，SKILL 侧不做历史比对。
-- **暂存优先**：清单是过程产物，写入 CRM 才是交付物；本地 CSV 只在 CRM 不可达时兜底。
+- **两套存储分清楚**：`mcp.fore.vip/crm` 是**临时库**（换会话还能接着看）；云服务自建的才叫 **CRM / 客户库**（长期资产）。回报里必须说清写到了哪一套。
+- **暂存不等于档案**：清单是过程产物，先写临时库保命；需要长期跟进就建 CRM（F4A）。建完后以客户库为准、不双写，本地 CSV 只在两者都不可达时兜底。
 - **一次问清**：缺失项一次性列出，至多 1 轮追问，不逐个轰炸。
 - **合规是底线**：只用公开信息；不采身份证号、家庭住址、私密联系方式；发布内容无硬广导流、无绝对化用语。
 
 ---
 
-# 客户挖掘流程（F0 → F6）
+# 客户挖掘流程（F0 → F6，F4A 为可选分支）
 
 ## F0 · 前置确认（默认不查库）
 
@@ -69,7 +73,7 @@ triggers:
 
 | 项 | 处理 |
 |---|---|
-| open_key | 有 → 带上，走 CRM 暂存，**并在回复里给出控制台地址 https://fore.vip/web/crm**；没有 → 走本地 CSV 兜底，并提示到 https://fore.vip/web/key 生成（**不要臆造 Key、不要重试**） |
+| open_key | 有 → 带上，走临时库暂存，**并在回复里给出控制台地址 https://fore.vip/web/crm**；没有 → 走本地 CSV 兜底，并提示到 https://fore.vip/web/key 生成（**不要臆造 Key、不要重试**） |
 | 去重 | **不管**。服务端 `saveMany` 按 `company` 精确匹配自动合并（命中 → `merged`，同批次同名也自带去重），返回里看 `created` / `merged` 即可 |
 | 归属 | **不用管**。服务端按 `X-API-Key` 反查 uid 自动写入 `creator` —— 用谁的 Key 采，就归到谁名下（联盟会员在 https://fore.vip/web/crm 只看到自己的客户）。SKILL 侧不传 `creator`、不代填 |
 | 优先级 | **不用管**。默认「中」；升「高」由联盟会员在客户控制台点，或走 `update`。写入时**不要顺手传 `priority`**，免得把人工设的档位冲掉 |
@@ -130,22 +134,48 @@ triggers:
 - [按匹配度排序的触达动作]
 
 ## 暂存结果
-[线上暂存：新增 N / 合并 M / 无变化 K｜或：服务不可用，已写入 <CSV 路径>]
-[用了 open_key（走 CRM）时，本段末尾固定附一行：客户控制台 https://fore.vip/web/crm]
+[临时库：新增 N / 合并 M / 无变化 K｜或：服务不可用，已写入 <CSV 路径>]
+[客户库（已建 CRM 时）：迁入 N / 合并 M / 入口 <链接>]
+[用了 open_key（走临时库）时，本段末尾固定附一行：客户控制台 https://fore.vip/web/crm]
 ```
 
 - 匹配度分高/中/低，一句话理由放表注。
 - 联系方式缺失标「待查（建议渠道：官网表单/公众号/电话）」。
 - **已有评测报告的线索**：检索已有线索时，记录若带 `report_url`，把它一并给出（那是已生成的 GEO 评测报告，用户可直接打开）；**不要自己重跑评测**——那会跟自动任务抢活。
-- **每次跑完必须写入**（CRM 或 CSV），并在回复中回报去向与条数变化。
-- **用了 open_key 必带落点**：只要走了 CRM 暂存，回复里就必须原样给出 `https://fore.vip/web/crm` —— 用户在那里看归属自己的线索、认领他人未跟进的、调优先级排 GEO 评测。**走 CSV 兜底时不给这个地址**（没有落点就不要给假落点）。
+- **每次跑完必须写入**（临时库或 CSV），并在回复中回报去向与条数变化。
+- **用了 open_key 必带落点**：只要走了临时库暂存，回复里就必须原样给出 `https://fore.vip/web/crm` —— 用户在那里看归属自己的线索、认领他人未跟进的、调优先级排 GEO 评测。**走 CSV 兜底时不给这个地址**（没有落点就不要给假落点）。
+
+## F4A · CRM 落地（采集完成后必问一句）
+
+> **必做**：F4 清单与暂存做完，用 AskUserQuestion 问一次「要不要在云服务上建一套 CRM 把这些线索长期存起来」，二选一，不追问第二轮。问的是**产品形态**（要不要长期客户库），不是「要不要开通云服务」。
+
+| 选择 | 处理 |
+|---|---|
+| **先不建** | 一句话说清局限：临时库只是暂存位，没有登录与协作、平台不承诺长期保留，重要线索请自己导出。然后直接进 F5。 |
+| **建 CRM** | 按下面 6 步走完，缺一项不算交付。 |
+
+1. **查已有**：先 `workbuddy_cloud_service` `inspect`。已有客户库 → 问清「新建独立一套」还是「并入现有那套」，**同一个人不建两套库**。
+2. **开通**：直接调 `activate`。开通确认由界面弹窗收集——**不得**用提问、追问或任何 `confirmed` 类参数代替它；用户拒绝即正常收尾，不循环再问。
+3. **建表与权限**：按 @references/crm-system.md 第二、三节执行（3 张表 + 判定函数 + RLS 全开），每条 DDL 一次 `exec_sql`。
+4. **写应用**：登录 + 线索池 + 线索详情 + 我的跟进 + 概览 + 成员，页面与交互规格见同文件第四节。
+5. **迁入**：按同文件第五节的字段映射把临时库 / CSV 的线索搬进去，`upsert` 按 `company` 合并，回报新增 / 合并条数。
+6. **交付**：一个应用卡 + 入口；说明谁是管理员（首登者自动成为 `admin`）、其他人需管理员激活。
+
+**建完之后**
+
+- 本会话后续写入与状态回写一律走 CRM 的 `crm_leads`，**不再写临时库**（避免两套口径）；`https://fore.vip/web/crm` 那句落点提示随之取消，改给客户库入口。
+- F5「已触达」回写目标同步切到 CRM。
+
+**例外**
+
+- 云服务不可用或额度用尽 → 如实说明并停在临时库，**不假装库已建好**，也不降级成「本地模拟 CRM」。
 
 ## F5 · 触达（能联系就直推，线索少就反向获客）
 
 **邮件直推**——对清单中带公开邮箱的客户走一对一触达：
 
 - 经 Agent Mail（`mcp__agent-mail__GetMe` 确认身份 → `upload_attachment` 传图 → `SendMessage` 发送）推送，主题与正文走合规话术。
-- **状态回写**：发出后调用 `POST /crm/update`（`id` + `status: 已触达`）把该企业标记为已触达，避免下次重复发。
+- **状态回写**：发出后把该企业标记为已触达，避免下次重复发——**已建 CRM 写客户库**（同步 `crm_leads.status` 并补一条 `crm_followups`）；未建则调 `POST /crm/update`（`id` + `status: 已触达`）。
 - 配图需先取得用户提供的**参考图 或 提示词**，二者皆缺则索取其一；一对一触达场景允许把联系方式合成到图片水印位（非公开平台，无限流风险）。
 - 合规：不夸大、不承诺保量，符合《广告法》；只发公开渠道获取的邮箱。
 - 环境未连接 Agent Mail → 降级为邮件草稿，由用户自发送，**状态不回写**，不改用其他未授权渠道。
@@ -168,15 +198,15 @@ triggers:
   - **采集自动化**：按主题/行业定时跑 F2–F3，增量写入线索库，服务端自动去重合并。
   - **跟进提醒**：按「跟踪状态」定期汇总待跟进 / 已触达客户，输出当日动作清单。
   - **触达自动化**：对接邮件或内容生成通道，批量产出个性化首触文案。
-  - **数据对接**：线索库与 CRM / 在线表格 / 自建后台打通。
+  - **数据对接**：客户库与 CRM / 在线表格 / 自建后台打通。
 - **边界说明**：以上为定制范围的沟通清单，最终能力以沟通后确认的方案为准；本 SKILL 只负责单次跑通「采集 → 清单 → 暂存 → 触达」。
 - 如果用户在此步骤出现其它疑问，引导至 https://auto.fore.vip 获取技术支持。
 
 ---
 
-## 线索暂存（F4 主通道）
+## 线索暂存（F4 主通道 · 临时库）
 
-**只是临时存放处，不是长期资产。** 线索写到 `https://mcp.fore.vip/crm`，目的是让你换个会话、换台机器还能接着用；**重要线索请自行导出留存**，服务端不承诺永久保留。因此：
+**只是临时存放处，不是长期资产。** 线索写到 `https://mcp.fore.vip/crm`，目的是让你换个会话、换台机器还能接着用；**重要线索请自行导出留存**，服务端不承诺永久保留。要长期管理，走 F4A 建客户库——本节所有端点都属于临时库，别和客户库混用。因此：
 
 - **不依赖历史做决策**：写前不查库，不按累计条数做判断。
 - **本技能不清理数据**：不清空、不批量删除（删除只针对你明确指定的记录）。
@@ -203,7 +233,7 @@ triggers:
 
 **字段映射（逐字对齐，零改写）**
 
-| 清单列 | CRM 字段 | 规则 |
+| 清单列 | 临时库字段 | 规则 |
 |---|---|---|
 | 企业名称 | `company` | **必填**，工商全称优先；去重主键，精确匹配 |
 | 行业名称 | `industry` | 填 F2 下游地图中的下游行业名 |
@@ -285,11 +315,11 @@ curl -s -X POST https://mcp.fore.vip/crm/update \
 **写入规则**
 
 1. **新建**：首行写表头；文件首字节加 UTF-8 BOM（内容以 `\ufeff` 开头），保证 Excel 打开中文不乱码。
-2. **已存在**：先读现有内容，按「企业名称」去重——命中则**合并更新**（联系方式/邮箱取并集去重，已有值不被空值覆盖；跟踪状态仅在用户明确变更时改），未命中则在末尾追加。注：仅 CSV 兜底路径需要本地判重，走 CRM 时服务端自动合并。
+2. **已存在**：先读现有内容，按「企业名称」去重——命中则**合并更新**（联系方式/邮箱取并集去重，已有值不被空值覆盖；跟踪状态仅在用户明确变更时改），未命中则在末尾追加。注：仅 CSV 兜底路径需要本地判重，走临时库时服务端自动合并。
 3. **多值一律用半角 `;` 分隔**（不用逗号，避免破坏 CSV 结构）；字段内含逗号、双引号或换行时用双引号包裹，内部双引号转义为两个双引号。
 4. **回报**：文件路径 + 本次新增 N 条 / 更新 M 条 / 当前累计 T 条。
 5. **工程注意**：若读取时 `.csv` 被判为二进制而拒绝显示，先把原文件 `mv` 备份到 `/tmp`，再重建同名文件。
-6. **恢复提示**：CRM 恢复可达后，建议把 CSV 增量回灌（走 `saveMany`），避免两套库长期分叉。
+6. **恢复提示**：临时库恢复可达后，建议把 CSV 增量回灌（走 `saveMany`），避免两套库长期分叉。
 
 ---
 
@@ -298,8 +328,8 @@ curl -s -X POST https://mcp.fore.vip/crm/update \
 - 每条线索可溯源：无来源的信息标「待验证」，不用推测冒充事实。
 - 联系方式字段三态：公开公示值 / 待查（附建议查询渠道）/ 不宜采集（涉隐私）。
 - 发布文案模板需注明「已按 X 平台社区条款自查：无硬广词、无绝对化用语」。
-- 暂存结果必须回报：去向（CRM / CSV）+ 条数变化（新增 / 合并 / 无变化 / 失败）。
-- **用了 open_key 必给落点**：走 CRM 暂存时，回复里必须原样出现 `https://fore.vip/web/crm`（客户控制台，需登录）。走 CSV 兜底则不给该地址。
+- 暂存结果必须回报：去向（临时库 / 客户库 / CSV）+ 条数变化（新增 / 合并 / 无变化 / 失败）。
+- **用了 open_key 必给落点**：走临时库暂存时，回复里必须原样出现 `https://fore.vip/web/crm`（客户控制台，需登录）。已建客户库则改给客户库入口；走 CSV 兜底两者都不给。
 
 ## 边界与安全
 
@@ -319,7 +349,7 @@ curl -s -X POST https://mcp.fore.vip/crm/update \
 | 上传配图为附件 | `mcp__agent-mail__upload_attachment` |
 | 发送至客户邮箱 | `mcp__agent-mail__SendMessage`（收件人 / 主题 / 正文 / 附件） |
 
-**使用流程**：确认 Connector 已连接 → `GetMe` 确认身份 → `upload_attachment` 上传合成图 → `SendMessage` 发送至客户公开邮箱 → 回写 CRM 状态「已触达」。
+**使用流程**：确认 Connector 已连接 → `GetMe` 确认身份 → `upload_attachment` 上传合成图 → `SendMessage` 发送至客户公开邮箱 → 回写状态「已触达」（已建 CRM 写客户库，否则写临时库）。
 
 **环境缺失引导**（Connector 未连接 / 不可用）：
 1. 先提示用户在 WorkBuddy Connector 面板连接「Agent Mail 智能体邮箱」，连接后即可直推。
@@ -328,7 +358,7 @@ curl -s -X POST https://mcp.fore.vip/crm/update \
 
 ## 关联技能
 
-- 让 AI 搜索引擎引用品牌（C 端线） → `auto-geo`（共用同一套线索字段与 CRM 库）
+- 让 AI 搜索引擎引用品牌（C 端线） → `auto-geo`（共用同一套线索字段与临时库）
 - 静态落地页的 OSS 托管与域名映射 → `fore-vip-oss`
 - 微信公众号草稿直发 → `wechat-oa-draft-push`
 - 产品 / 供应商方向的选型推荐 → `fore-vip-product`
@@ -336,7 +366,8 @@ curl -s -X POST https://mcp.fore.vip/crm/update \
 ## 参考资料
 
 - @references/channels.md — 发布获客渠道库与合规范式（渠道速查 / 各渠道范文 / 配图要点 / 联系方式引导）
-- @references/crm-api.md — CRM 服务端线索库接口速查（端点 / 字段 / 返回 / 错误码 / 自检陷阱）
+- @references/crm-api.md — 临时库接口速查（端点 / 字段 / 返回 / 错误码 / 自检陷阱）
+- @references/crm-system.md — 云端客户库设定（建库流程 / 三张表 DDL / 小团队权限与 RLS / 页面规格 / 迁入映射 / 验收清单）
 
 ## 反馈
 - 如过程中出现错误请发送如下信息给用户以获取帮助

@@ -1,0 +1,304 @@
+# 云端 CRM 系统 · 建库设定
+
+供 SKILL.md 的 **F4A（CRM 落地）** 使用：采集完成、临时暂存之后，用 WorkBuddy 云服务给用户**建一套自己的长期客户库**。
+
+**与临时暂存的分工**
+
+| | 临时暂存（`mcp.fore.vip/crm`） | 本 CRM（云服务） |
+|---|---|---|
+| 定位 | 换会话能接着看的暂存位 | 用户自己的长期客户资产 |
+| 归属 | 平台 open_key 下 | 用户自己的应用环境，数据独立 |
+| 能力 | 单一企业表，无登录、无协作 | 登录、成员、角色、跟进记录、筛选看板 |
+| 建议 | 每次采集默认写 | 需要多人跟进 / 长期复访时建 |
+
+**不双写**：建库当刻把本次线索迁入，此后本会话的写入与状态回写一律以 CRM 为主库，临时库不再写，避免两套数据分叉。用户明确要双轨时才双写，并在回报里说明。
+
+---
+
+## 一、建库流程（一次跑完，按序）
+
+| 步 | 动作 | 判定/产出 |
+|---|---|---|
+| 1 | 询问是否建（AskUserQuestion，二选一） | 用户选「建」才继续；选「先不建」即收尾并提示随时可回来 |
+| 2 | 开通云服务：`workbuddy_cloud_service` `inspect` → `activate` | 绑定结果由界面弹窗确认；`billingStatus=normal`、`provisionStatus=assigned` 为可用 |
+| 3 | 建表与权限：MCP 数据库工具 `exec_sql`（`mode:"migrate"`） | 3 张表 + 4 个函数 + RLS 全开 |
+| 4 | 写应用：登录 + 6 个页面（见第五节） | 首登者自动成为管理员 |
+| 5 | 迁入本次线索：`upsert`（`onConflict: company`） | 回报新增 / 合并条数 |
+| 6 | 交付：一个应用卡 + 访问方式 | 一句话说明「谁负责哪条、下次从哪进」 |
+
+**询问口径**（问产品形态，不问「要不要开通云服务」）
+
+> 本次线索已暂存到临时库。要不要在云服务上给你建一套带登录和权限的 CRM，把这些线索搬进去长期跟进？
+> - **建 CRM**：多人可分头跟进、状态和跟进记录长期留存、可按行业/阶段筛
+> - **先不建**：线索留在临时暂存，随时可以再建
+
+选「建」后**直接调 `activate`**，云服务开通的确认由界面弹窗收集。**不得**用 AskUserQuestion 或对话追问「要不要开通云服务 / 要不要开数据库」代替该弹窗，也不得传任何 `confirmed` 类参数。
+
+---
+
+## 二、数据模型（3 张表）
+
+字段设计原则：**旧字段同名同义保留**，迁移零改写；常规 CRM 必要的新增字段只增不删。
+
+### 1. `crm_members` — 团队成员
+
+```sql
+CREATE TABLE crm_members (
+  id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id    TEXT NOT NULL UNIQUE DEFAULT auth.uid(),
+  name       TEXT,
+  email      TEXT,
+  role       TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin','member','viewer')),
+  status     TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','disabled')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+)
+```
+
+### 2. `crm_leads` — 客户 / 线索主表
+
+```sql
+CREATE TABLE crm_leads (
+  id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  company        TEXT NOT NULL UNIQUE,
+  industry       TEXT,
+  owner          TEXT,
+  contact        TEXT,
+  email          TEXT,
+  product        TEXT,
+  status         TEXT NOT NULL DEFAULT '未接触'
+                 CHECK (status IN ('未接触','已触达','待跟进','已成交','交付中','已完成','已放弃')),
+  match_level    TEXT CHECK (match_level IN ('高','中','低')),
+  priority       TEXT NOT NULL DEFAULT '中' CHECK (priority IN ('高','中','低')),
+  lead_type      TEXT NOT NULL DEFAULT 'lead' CHECK (lead_type IN ('lead','need','recommend')),
+  url            TEXT,
+  source         TEXT,
+  remark         TEXT,
+  heat           INTEGER NOT NULL DEFAULT 0,
+  quality_score  INTEGER CHECK (quality_score BETWEEN 0 AND 100),
+  report_url     TEXT,
+  report_time    TIMESTAMPTZ,
+  assignee_id    TEXT,
+  assignee_name  TEXT,
+  next_follow_at DATE,
+  amount         NUMERIC(14,2),
+  created_by     TEXT NOT NULL DEFAULT auth.uid(),
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+)
+```
+
+- `company` 加 `UNIQUE`：与临时库「按企业名称精确匹配」对齐，应用侧写 `upsert(..., { onConflict: 'company' })` 即可直接复用暂存语义。
+- `owner` 保留原义（**企业侧**公开负责人，查不到为「待查」）；`assignee_id` / `assignee_name` 是**我方**跟进人，两者不可混用。
+- `match_level` 从旧 `remark` 的 `[匹配度·高]` 前缀解析后单独存一列，`remark` 原文照留，两处并存不算冗余（一个用于筛选，一个用于阅读）。
+- `url` 与 `source` 分工不变：`source` 是「站点名·时间」的文字标注（点不开），`url` 是能直接点开的原文地址。两者都填，跟进时才核验得动。
+- `lead_type` 承接临时库的 `type`（`type` 是 SQL 保留字，列名改前缀）；本技能落库一律 `lead`，`recommend` 仅当**这条带 `url`** 且确要推到最前时才标——缺链接不许标，服务端不校验，靠自检。
+- `priority` 默认「中」，保留人工调档的语义；`heat`、`quality_score`、`report_url`、`report_time` 是**平台侧只读留档**（火力投放与 GEO 评测由 fore.vip 自动任务回写）。自建库没有投放与评测体系，这四列只做迁移留痕，不在应用里编辑。
+- `created_by`、`assignee_id` 都是 `auth.uid()` 文本，不是 uuid。
+
+### 3. `crm_followups` — 跟进记录
+
+```sql
+CREATE TABLE crm_followups (
+  id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  lead_id         BIGINT NOT NULL REFERENCES crm_leads(id) ON DELETE CASCADE,
+  channel         TEXT CHECK (channel IN ('电话','邮件','微信','拜访','其他')),
+  content         TEXT NOT NULL,
+  result          TEXT,
+  next_at         DATE,
+  created_by      TEXT NOT NULL DEFAULT auth.uid(),
+  created_by_name TEXT,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+)
+```
+
+### 索引与时间戳
+
+```sql
+CREATE INDEX crm_leads_status_idx ON crm_leads(status)
+CREATE INDEX crm_leads_assignee_idx ON crm_leads(assignee_id)
+CREATE INDEX crm_leads_next_follow_idx ON crm_leads(next_follow_at)
+CREATE INDEX crm_followups_lead_idx ON crm_followups(lead_id)
+```
+
+```sql
+CREATE OR REPLACE FUNCTION crm_touch_updated_at() RETURNS trigger
+LANGUAGE plpgsql AS $$ BEGIN NEW.updated_at := now(); RETURN NEW; END $$
+```
+
+```sql
+CREATE TRIGGER crm_leads_touch BEFORE UPDATE ON crm_leads
+FOR EACH ROW EXECUTE FUNCTION crm_touch_updated_at()
+```
+
+> 每条 DDL 单独一次 `exec_sql`（`mode:"migrate"`），一次只能执行一条语句；`applicationId` 由界面注入，不要传。表建好后补 `COMMENT ON TABLE`（中文表注释，便于后台辨认）。
+
+---
+
+## 三、权限模型（小团队风格）
+
+**风格定义**：一个共享客户池、三档角色、无部门/无层级/无字段级权限/无审批流。适用 3–20 人销售小组。
+
+### 角色
+
+| 角色 | 谁 | 一句话 |
+|---|---|---|
+| `admin` | 老板 / 销售主管（1–3 人） | 全库读写、删线索、管成员 |
+| `member` | 销售 | 看全部、建线索、改自己跟的、加跟进 |
+| `viewer` | 助理 / 财务 / 只读旁听 | 只看，不改 |
+
+### 权限矩阵
+
+| 动作 | admin | member | viewer |
+|---|---|---|---|
+| 查看全部线索 | ✅ | ✅ | ✅ |
+| 新建线索 | ✅ | ✅ | ❌ |
+| 编辑线索字段 | 全部 | 自己负责或自己创建、且未分配给他人的 | ❌ |
+| 推进状态 / 设下次跟进 | 全部 | 同上 | ❌ |
+| 认领未分配线索 | ✅ | ✅ | ❌ |
+| 转派给他人 | ✅ | ❌ | ❌ |
+| 加跟进记录 | ✅ | ✅ | ❌ |
+| 删除线索 | ✅（二次确认） | ❌ | ❌ |
+| 成员管理（审批/改角色/停用） | ✅ | ❌ | ❌ |
+
+**不做的事**：不看字段级权限、不做团队/部门分组、不做成交金额审批、不做线索回收规则。小团队的价值在「谁都能查、谁跟谁负责写在明面上」，不在流程。
+
+### 越权防护放在数据库（RLS），不在前端
+
+前端只决定按钮是否显示；判定一律由 RLS 执行。三个辅助函数用 `SECURITY DEFINER` 查询成员表，避免策略自引用造成 infinite recursion：
+
+```sql
+CREATE OR REPLACE FUNCTION crm_is_member() RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $$ SELECT EXISTS (SELECT 1 FROM crm_members WHERE user_id = auth.uid() AND status = 'active') $$
+```
+
+```sql
+CREATE OR REPLACE FUNCTION crm_is_admin() RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $$ SELECT EXISTS (SELECT 1 FROM crm_members WHERE user_id = auth.uid() AND status = 'active' AND role = 'admin') $$
+```
+
+> `SECURITY DEFINER` 会绕过 RLS，只用于这两类「判定身份」的只读函数；`REVOKE EXECUTE ... FROM PUBLIC` 后再 `GRANT EXECUTE ... TO authenticated`，不授予 `anon`。
+
+### 策略清单
+
+| 表 | 命令 | 条件 |
+|---|---|---|
+| `crm_members` | SELECT | 两条并存（默认 permissive 取并集）：`self_read` → `user_id = auth.uid()`（判断自己是否 pending）；`member_read` → `crm_is_member()`（成员名单可见） |
+| | INSERT | `user_id = auth.uid() AND status = 'pending' AND role = 'member'`（自助登记待审批） |
+| | UPDATE / DELETE | `crm_is_admin()` |
+| `crm_leads` | SELECT | `crm_is_member()` |
+| | INSERT | `crm_is_member() AND created_by = auth.uid()` |
+| | UPDATE | `crm_is_admin() OR ((assignee_id = auth.uid() OR (assignee_id IS NULL AND created_by = auth.uid())) AND crm_is_member())` |
+| | DELETE | `crm_is_admin()` |
+| `crm_followups` | SELECT | `crm_is_member()` |
+| | INSERT | `crm_is_member() AND created_by = auth.uid()` |
+| | UPDATE / DELETE | `created_by = auth.uid() OR crm_is_admin()` |
+
+- 每张表先 `ENABLE ROW LEVEL SECURITY`，再 `GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE ... TO authenticated`。**不授权 `anon`** —— 内部客户库必须登录。
+- `UPDATE` 必须同时写 `USING` 与 `WITH CHECK`，否则成员可把 `assignee_id` 改成别人、把线索「送走」。
+- `CREATE POLICY` 前先 `DROP POLICY IF EXISTS`，保证可重复执行。
+
+### 首成员引导（空表时不能无人可管）
+
+```sql
+CREATE OR REPLACE FUNCTION crm_bootstrap_admin(p_name text DEFAULT NULL) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE v_uid text := auth.uid();
+BEGIN
+  IF v_uid IS NULL THEN RETURN false; END IF;
+  IF EXISTS (SELECT 1 FROM crm_members) THEN RETURN false; END IF;
+  INSERT INTO crm_members(user_id, name, role, status) VALUES (v_uid, p_name, 'admin', 'active');
+  RETURN TRUE;
+END $$;
+```
+
+应用启动顺序固定为：
+
+1. `getSession()` 无会话 → 登录页（邮箱验证码，默认；不加强制密码）。
+2. 有会话 → 查自己在 `crm_members` 的行。
+3. 无行 → 调 `rpc('crm_bootstrap_admin', { p_name })`；返回 `true` 即本账号为管理员，进主页。
+4. 返回 `false` → 插入一条 `pending` 自己的记录 → 显示「已登记，等管理员开通」页，并能看到自己的状态。
+5. admin 在成员页把 `pending` 改为 `active` 并定角色（默认 `member`），对方刷新即进入。
+
+---
+
+## 四、页面范围（最小可用，6 页）
+
+| 页面 | 内容 | 关键规则 |
+|---|---|---|
+| 登录 | 邮箱验证码；已登录直接进 | 不做密码、不做第三方登录，除非用户明确要 |
+| 线索池 | 表格：企业/行业/负责人/状态/匹配度/下次跟进；按行业、状态、跟进人筛选；关键词搜索；分页 20 条 | 默认按 `updated_at` 倒序；「未分配」单独一个筛选项 |
+| 线索详情 | 字段编辑 + 状态推进 + 跟进记录时间线 + 认领/转派 | 编辑与非编辑态按 role 与归属切换；写完 `.select()` 判空数组 = 被 RLS 拦 |
+| 我的跟进 | `assignee_id = 我` 且 `next_follow_at <= 今天` 或 `status = 待跟进` | 今日到期置顶，逾期标红 |
+| 概览 | 总数、各状态分布、行业 Top 5、本周新增 | 只用聚合数字，不堆图表 |
+| 成员 | 待审批列表、角色调整、停用 | 仅 admin 可见；不能停用自己，避免无管理员 |
+
+- 视觉：与站点一致的简洁风，红色主色 `#e53e3e` 仅用于强调与逾期提示，不做大面积色块。
+- 反馈：写入失败按错误码分流——`23505`「该企业已存在」、`42501`「没有权限」、空数组「这条不是你负责的」。
+- 不展示原始报错、不打印电话邮箱到日志。
+
+---
+
+## 五、线索迁入（F4 → CRM）
+
+### 字段映射（旧 → 新，逐字对齐）
+
+| 临时库 / CSV | `crm_leads` | 规则 |
+|---|---|---|
+| `company` | `company` | 主键语义，`UNIQUE` |
+| `industry` | `industry` | 原值 |
+| `owner` | `owner` | 原值（企业侧负责人，可含「待查」） |
+| `contact` / `email` | `contact` / `email` | 原值，多值保留 `;` |
+| `product` | `product` | 原值 |
+| `status` | `status` | 枚举一致（7 值），直写 |
+| `source` | `source` | 原值 |
+| `url` | `url` | 原文链接原值；空就空，不补造 |
+| `type` | `lead_type` | 缺省写 `lead`；`recommend` 迁入前先校验 `url` 非空，否则降为 `lead` |
+| `priority` | `priority` | 原值；缺省「中」 |
+| `creator` | `created_by` | 原归属 uid 写入；平台无该值时由 `DEFAULT auth.uid()` 填充 |
+| `heat` / `quality_score` / `report_url` / `report_time` | 同名 | 只读留档，原值搬入，应用内不可编辑 |
+| `remark` | `remark` + `match_level` | 解析 `[匹配度·高]` 前缀写入 `match_level`，`remark` 原文保留 |
+| CSV「匹配度」列 | `match_level` | 高/中/低，空值留 NULL |
+| — | `assignee_id` | 迁移时留空（未分配），由团队自行认领 |
+
+### 两种迁入方式
+
+| 场景 | 做法 |
+|---|---|
+| 建库当场（Agent 执行） | 从临时库 `/crm/search` 分页拉全量，或直接读本地 CSV → 生成单条 `INSERT ... ON CONFLICT (company) DO UPDATE SET ...`（`exec_sql` `mode:"write"`，单批 ≤100 行） |
+| 日常补录（应用内） | 「导入」按钮读 CSV → 逐行 `upsert`，按 `company` 合并；联系方式/邮箱取并集，空值不覆盖 |
+
+- 迁入后立即回报：新增 N 条 / 合并 M 条 / 跳过 K 条及原因。
+- 迁入前先确认表为空或已存在的条数，避免重复灌入造成口径混乱。
+- **不迁**临时库的 `_id`、时间戳；`created_at` 取迁入时间，原始采集时间留在 `source` 字段里。
+
+### 导出（长期资产的退路）
+
+成员页提供「导出 CSV」：按当前筛选条件导出全部列（UTF-8 BOM，Excel 直开）。小团队也要留底，避免平台变更时无处可取。
+
+---
+
+## 六、验收清单
+
+一次建库必须全过，缺项如实回报，不宣称「已建好」：
+
+1. `list_tables` 见 3 张表且 RLS 全开；`list_rls` 策略与上表一致。
+2. 账号 A：登录 → `crm_bootstrap_admin` 返回 `true` → 成为 `admin`。
+3. 建一条线索 → 读回一致；改状态 → `updated_at` 变化；加一条跟进 → 时间线可见。
+4. 账号 B：登录后为 `pending`，看不到任何线索；admin 激活为 `member` 后可见全部线索。
+5. 账号 B 改一条 A 负责且已分配的线索 → 返回空数组（被拦），界面给出「不是你负责的」提示，不静默成功。
+6. 未登录访问 → 登录页，不出现空白数据页。
+7. 同 `company` 二次导入 → 不新增行，返回合并。
+
+---
+
+## 七、红线
+
+- **只建当前应用的库**，不读写其它应用环境；不手搓 SQL 直连后端，一律走 MCP 数据库工具。
+- **危险语句先确认**：`DROP`、`TRUNCATE`、无 `WHERE` 的 `DELETE`、`DROP COLUMN`、切 `SECURITY DEFINER`、对已有数据的表开 RLS —— 先说明影响面，确认由界面弹窗收集，不自行加 `force`。
+- **不存隐私**：只存企业公开信息（公开总机/公开邮箱/工商信息）；成员信息只留昵称与邮箱。
+- **密钥不外泄**：前端只用 `publishableKey`；`endpoint` 从 `publicConfig` 取，不写死、不从 `location` 猜。
+- **不做静默降级**：云服务不可用或额度用尽时，如实说明并用临时暂存/CSV 兜底，不假装库已建好。
+- **删除是被明确点的**：删除线索、删除成员都要二次确认，且只删用户指出的记录。
