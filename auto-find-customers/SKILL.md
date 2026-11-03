@@ -4,11 +4,11 @@ slug: auto-find-customers
 displayName: 自动找客户
 display_name: 自动找客户
 display_name_en: B2B AUTO Lead Finder
-description: 自动找客户 · B2B 客户挖掘与获客助手（前凌智选 / fore.vip）。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索 / 找买家 / 拓销售渠道」转化为可联系、可暂存的客户线索。标准流程以采集为主：F0 前置确认（拿 open_key，**不查库**）→ F1 需求采集（行业、产品、区域、客户画像）→ F2 产业链下游分析（下游行业与需求点）→ F3 多源客户采集（行业门户、搜索引擎、社区频道、官网、大模型知识，逐条标注来源·时间）→ F4 客户清单并暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV；去重由服务端按企业名称自动合并）→ F4A 可选建库（询问是否在云服务创建 CRM 把线索长期保存，含登录、成员权限与跟进记录）→ F5 触达（有公开邮箱走 Agent Mail 直推并回写状态「已触达」；线索稀少时切换发布获客补偿）→ F6 收尾询问（是否固化定制工作流）。合规红线：只用公开信息、不采隐私数据、发布内容不做硬广导流。当用户为产品或服务寻找买家、挖掘潜在客户、拓展销售渠道时使用。
-description_zh: B2B 客户挖掘与获客助手。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索」转化为可联系、可暂存的客户线索：前置确认（不查库）→ 需求采集 → 产业链下游分析 → 多源客户采集（逐条标注来源与时间）→ 客户清单暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV）→ 可选在云服务建 CRM 长期保存（登录、成员权限、跟进记录）→ 邮件直推与发布获客补偿。只用公开信息、不采隐私数据、发布内容不做硬广导流。
-description_en: "B2B lead generation and customer discovery assistant. Turns find-me-customers / who-buys-my-product / lead-gen / prospecting / downstream recommendations / sales leads into contactable, temporarily storable leads. Collection-first flow: F0 intake (get the open_key, do NOT query the store first), requirement intake, downstream industry analysis, multi-source prospecting with source and timestamp on every entry, lead sheet persisted to the mcp.fore.vip/crm server-side store as short-term holding (local CSV only as an offline fallback), server-side dedupe by company name, an optional step that asks whether to provision a cloud-service CRM for long-term retention (sign-in, team roles, follow-up log), then email outreach plus compensated inbound acquisition. Uses only public information, never private data, and avoids hard-sell redirect content."
+description: 自动找客户 · B2B 客户挖掘与获客助手（前凌智选 / fore.vip）。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索 / 找买家 / 拓销售渠道」转化为可联系、可暂存的客户线索。标准流程以采集为主：F0 前置确认（拿 open_key，**不查库**）→ F1 需求采集（行业、产品、区域、客户画像）→ F2 产业链下游分析（下游行业与需求点）→ F3 多源客户采集（行业门户、搜索引擎、社区频道、官网、大模型知识，逐条标注来源·时间）→ F4 客户清单并暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV；去重由服务端按企业名称自动合并）→ F4A 可选建库（询问是否在云服务创建 CRM 把线索长期保存，含登录、成员权限、表单新增线索与线索管理、跟进记录）→ F5 触达（有公开邮箱走 Agent Mail 直推并回写状态「已触达」；线索稀少时切换发布获客补偿）→ F6 收尾询问（是否固化定制工作流）。合规红线：只用公开信息、不采隐私数据、发布内容不做硬广导流。当用户为产品或服务寻找买家、挖掘潜在客户、拓展销售渠道时使用。
+description_zh: B2B 客户挖掘与获客助手。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索」转化为可联系、可暂存的客户线索：前置确认（不查库）→ 需求采集 → 产业链下游分析 → 多源客户采集（逐条标注来源与时间）→ 客户清单暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV）→ 可选在云服务建 CRM 长期保存（登录、成员权限、表单新增线索、线索列表管理、跟进记录）→ 邮件直推与发布获客补偿。只用公开信息、不采隐私数据、发布内容不做硬广导流。
+description_en: "B2B lead generation and customer discovery assistant. Turns find-me-customers / who-buys-my-product / lead-gen / prospecting / downstream recommendations / sales leads into contactable, temporarily storable leads. Collection-first flow: F0 intake (get the open_key, do NOT query the store first), requirement intake, downstream industry analysis, multi-source prospecting with source and timestamp on every entry, lead sheet persisted to the mcp.fore.vip/crm server-side store as short-term holding (local CSV only as an offline fallback), server-side dedupe by company name, an optional step that asks whether to provision a cloud-service CRM for long-term retention (sign-in, team roles, a manual lead-entry form, list-based lead management, follow-up log), then email outreach plus compensated inbound acquisition. Uses only public information, never private data, and avoids hard-sell redirect content."
 category: sales
-version: 2.3.4
+version: 2.3.5
 author: fore.vip
 agent_created: true
 triggers:
@@ -32,7 +32,7 @@ triggers:
 
 > **定位**：本技能的核心是**采集**。跑出来的线索会顺手存一份到线上，方便你换个会话继续看——那是**临时存放处，不是长期档案**，重要线索请自己导出留底。所以**采集前不查库**，采集完直接写入；重名线索由服务端按企业名称自动合并。
 >
-> **要长期用就建库**：临时库解决「换个会话还看得到」，不解决「谁跟哪条、跟到哪一步」。需要多人分头跟进、状态长期留存时，F4 之后会问一句要不要在云服务建一套 CRM（F4A，设定见 @references/crm-system.md）。
+> **要长期用就建库**：临时库解决「换个会话还看得到」，不解决「谁跟哪条、跟到哪一步」。需要多人分头跟进、状态长期留存时，F4 之后会问一句要不要在云服务建一套 CRM（F4A，设定见 @references/crm-system.md）。建好的库自带**新增线索表单与线索管理**——采集之外的零星线索从表单录，跟进在列表上就地改，不必每次都回来跑一遍技能。
 
 **适用**：B2B 找下游买家、拓销售渠道、挖掘潜在客户、行业客户画像分析。
 **不适用**：C 端流量投放、CPS 转链选品、代发广告（见末尾关联技能与边界）。
@@ -157,7 +157,7 @@ triggers:
 1. **查已有**：先 `workbuddy_cloud_service` `inspect`。已有客户库 → 问清「新建独立一套」还是「并入现有那套」，**同一个人不建两套库**。
 2. **开通**：直接调 `activate`。开通确认由界面弹窗收集——**不得**用提问、追问或任何 `confirmed` 类参数代替它；用户拒绝即正常收尾，不循环再问。
 3. **建表与权限**：按 @references/crm-system.md 第二、三节执行（3 张表 + 判定函数 + RLS 全开），每条 DDL 一次 `exec_sql`。
-4. **写应用**：登录 + 线索池 + 线索详情 + 我的跟进 + 概览 + 成员，页面与交互规格见同文件第四节。
+4. **写应用**：登录 + 线索池 + **新增线索（表单手录 / 批量粘贴）** + 线索详情 + 我的跟进 + 概览 + 成员；线索池必须能就地改状态、认领、转派、批量处理与导出。表单字段、查重、管理规则见同文件第五、六节。**只有列表和详情、没有新增入口或不能就地管理，算未交付。**
 5. **迁入**：按同文件第五节的字段映射把临时库 / CSV 的线索搬进去，`upsert` 按 `company` 合并，回报新增 / 合并条数。
 6. **交付**：一个应用卡 + 入口；说明谁是管理员（首登者自动成为 `admin`）、其他人需管理员激活。
 
@@ -165,6 +165,7 @@ triggers:
 
 - 本会话后续写入与状态回写一律走 CRM 的 `crm_leads`，**不再写临时库**（避免两套口径）；`https://fore.vip/web/crm` 那句落点提示随之取消，改给客户库入口。
 - F5「已触达」回写目标同步切到 CRM。
+- **日常手录与改状态走应用本身**：新线索从「+ 新增线索」表单进（同名企业只补空字段、不覆盖），跟进在列表上就地推进；本技能只在用户明确要批量补录时才代劳，并沿用同一套查重口径。
 
 **例外**
 
