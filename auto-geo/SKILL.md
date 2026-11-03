@@ -4,11 +4,11 @@ slug: s-seo-geo
 displayName: GEO
 display_name: GEO
 display_name_en: GEO Optimizer
-description: GEO 生成式引擎引用占位（fore.vip）。输入一个主题或产品名称，执行五步流水线：① 三镜头摸底——搜索引擎收录（百度/Bing/搜狗/字节/360/夸克/Google）+ AI 引擎问答（豆包/腾讯元宝/Kimi/DeepSeek/文心一言/通义千问/秘塔/Perplexity/小米/MiniMax）+ 社媒平台站内（公众号/头条号/百家号/小红书/知乎/抖音），各产出一份端点清单并收集引用来源 ② 分析来源站点：主站网址、创作者中心入口、可发布性与权重，优选高权重阵地 ③ 按 SEO 模板一次性补齐关键词/人群/卖点/背书/CTA ④ 逐平台产出结构化、可摘录、带 FAQ 的合规 Markdown ⑤ 发布引导（公众号可走草稿直发）；另出「GEO 状态诊断图」单页 HTML：三态根（官网/AI 引擎/社媒）× 端点覆盖判定（已覆盖/部分覆盖/未覆盖/待验证）× 每个端点的优化意见，端点随产品动态生成。本技能只做 GEO，不承载 B 端获客——「找客户 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索」等需求已于 2026-09-26 拆分为独立技能「找客户」（find-customers），本技能仅做识别、引导安装与转交。当用户要做 GEO、AI 搜索优化、生成式引擎优化、让 AI 引擎提到或推荐自己的品牌与产品时使用。
-description_zh: GEO 生成式引擎引用占位助手。输入主题或产品名称，走五步 GEO 流水线（三镜头摸底——搜索引擎收录 / AI 引擎问答 / 社媒平台站内，各产出端点清单 → 优选发布阵地 → 补齐 SEO 弹药 → 逐平台产出可摘录 Markdown → 发布引导，公众号可草稿直发），并附 GEO 状态诊断图（官网 / AI 引擎 / 社媒三态 × 端点覆盖判定 × 优化意见，端点随产品动态生成）。只做 GEO，不承载 B 端获客：找客户类需求已拆分为独立技能「找客户」（find-customers），本技能仅识别、引导安装与转交。
-description_en: "GEO (Generative Engine Optimization) for AI-answer citation placement. Given a topic or product name, run a five-stage pipeline — three-lens reconnaissance (search-engine indexing across Baidu / Bing / Sogou / ByteDance / 360 / Quark / Google; AI-engine Q&A across Doubao / Yuanbao / Kimi / DeepSeek / ERNIE / Qwen / Metaso / Perplexity / Xiaomi / MiniMax; social-platform presence across WeChat, Toutiao, Baijiahao, Xiaohongshu, Zhihu, Douyin), each yielding an endpoint list with cited sources; analyze source sites for publishability and authority, prioritizing high-authority outlets; collect keywords / audience / selling points / proof / CTA via an SEO template; produce structured, quotable, FAQ-ready Markdown; give per-platform publishing guidance, with WeChat official accounts pushable directly as drafts; plus a single-page GEO status map — three roots (official site / AI engines / social media) x per-endpoint coverage verdicts (covered / partial / not covered / unverified) x optimization actions, with endpoints generated dynamically per product. Scope is GEO only: B2B lead generation was split into a separate skill (find-customers); this skill only detects such intent, guides installation, and hands off."
+description: GEO 生成式引擎引用占位（fore.vip）。输入一个主题或产品名称，执行五步流水线：① 三镜头摸底——搜索引擎收录（百度/Bing/搜狗/字节/360/夸克/Google）+ AI 引擎问答（豆包/腾讯元宝/Kimi/DeepSeek/文心一言/通义千问/秘塔/Perplexity/小米/MiniMax）+ 社媒平台站内（公众号/头条号/百家号/小红书/知乎/抖音），各产出一份端点清单并收集引用来源 ② 分析来源站点：主站网址、创作者中心入口、可发布性与权重，优选高权重阵地 ③ 按 SEO 模板一次性补齐关键词/人群/卖点/背书/CTA ④ 逐平台产出结构化、可摘录、带 FAQ 的合规 Markdown ⑤ 发布引导（公众号可走草稿直发）；另出「GEO 状态诊断图」单页 HTML：三态根（官网/AI 引擎/社媒）× 端点覆盖判定（已覆盖/部分覆盖/未覆盖/待验证）× 每个端点的优化意见，端点随产品动态生成。本技能只做 GEO，不承载 B 端获客——「找客户 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索」等需求已于 2026-09-26 拆分为独立技能「找客户」（auto-find-customers），本技能仅做识别、引导安装与转交。当用户要做 GEO、AI 搜索优化、生成式引擎优化、让 AI 引擎提到或推荐自己的品牌与产品时使用。
+description_zh: GEO 生成式引擎引用占位助手。输入主题或产品名称，走五步 GEO 流水线（三镜头摸底——搜索引擎收录 / AI 引擎问答 / 社媒平台站内，各产出端点清单 → 优选发布阵地 → 补齐 SEO 弹药 → 逐平台产出可摘录 Markdown → 发布引导，公众号可草稿直发），并附 GEO 状态诊断图（官网 / AI 引擎 / 社媒三态 × 端点覆盖判定 × 优化意见，端点随产品动态生成）。只做 GEO，不承载 B 端获客：找客户类需求已拆分为独立技能「找客户」（auto-find-customers），本技能仅识别、引导安装与转交。
+description_en: "GEO (Generative Engine Optimization) for AI-answer citation placement. Given a topic or product name, run a five-stage pipeline — three-lens reconnaissance (search-engine indexing across Baidu / Bing / Sogou / ByteDance / 360 / Quark / Google; AI-engine Q&A across Doubao / Yuanbao / Kimi / DeepSeek / ERNIE / Qwen / Metaso / Perplexity / Xiaomi / MiniMax; social-platform presence across WeChat, Toutiao, Baijiahao, Xiaohongshu, Zhihu, Douyin), each yielding an endpoint list with cited sources; analyze source sites for publishability and authority, prioritizing high-authority outlets; collect keywords / audience / selling points / proof / CTA via an SEO template; produce structured, quotable, FAQ-ready Markdown; give per-platform publishing guidance, with WeChat official accounts pushable directly as drafts; plus a single-page GEO status map — three roots (official site / AI engines / social media) x per-endpoint coverage verdicts (covered / partial / not covered / unverified) x optimization actions, with endpoints generated dynamically per product. Scope is GEO only: B2B lead generation was split into a separate skill (auto-find-customers); this skill only detects such intent, guides installation, and hands off."
 category: marketing
-version: 1.0.5
+version: 1.0.6
 author: fore.vip
 agent_created: true
 ---
@@ -24,7 +24,7 @@ agent_created: true
 
 ## 能力边界（第一步校准 · 越界不执行）
 
-B 端获客线已于 **2026-09-26 拆分为独立技能「客户」**（SKILLHUB slug `customers`）。本技能**不再承载**任何客户挖掘、线索落库、邮件直推、发布获客的职责——那是一条独立的产品线，混在这里会让两边都做不深。
+B 端获客线已于 **2026-09-26 拆分为独立技能「自动找客户」**（SKILLHUB slug `auto-find-customers`）。本技能**不再承载**任何客户挖掘、线索落库、邮件直推、发布获客的职责——那是一条独立的产品线，混在这里会让两边都做不深。
 
 **识别到下列任一意图 → 不执行，转交 / 引导：**
 
@@ -36,8 +36,8 @@ B 端获客线已于 **2026-09-26 拆分为独立技能「客户」**（SKILLHUB
 
 **固定三步，不自行执行：**
 
-1. **已装 → 直接转交**：本机若已装「找客户」（`auto-find-customers`）→ 加载该技能，把用户原话与已收集到的产品信息一并转交，后续由它接管。
-2. **未装 → 引导安装**：告知用户「B 端获客已独立成技能『客户』」，到 **SKILLHUB.cn** 搜索「客户」或 slug `customers` 安装。**版本一律以 SKILLHUB 技能页当前显示的为准，本文档不写死版本号**——写死就会与平台版本飘移；装好后重新发起同一需求，本技能会转交过去。
+1. **已装 → 直接转交**：本机若已装「自动找客户」（`auto-find-customers`）→ 加载该技能，把用户原话与已收集到的产品信息一并转交，后续由它接管。
+2. **未装 → 引导安装**：告知用户「B 端获客已独立成技能『自动找客户』」，到 **SKILLHUB.cn** 搜索「自动找客户」或 slug `auto-find-customers` 安装。
 3. **不越界**：企业名单采集、线索落库、邮件直推、获客渠道选择一律不做；也不用「发内容让 AI 引用」（GEO 手法）去替代线索挖掘——两者目标不同，手法不可互替。
 
 > 服务与技术支持入口：https://auto.fore.vip
@@ -147,7 +147,7 @@ B 端获客线已于 **2026-09-26 拆分为独立技能「客户」**（SKILLHUB
 
 **依据三档必填**：`实测` / `推断` / `待验证`。引擎侧未做真实问答验证时，依据栏只能写 `待验证`，判定栏可用底座结果给 `部分覆盖`，但两栏不能同时「看起来很确定」——**不把推断包装成实测**。
 
-**出图方式**：复制 @assets/geo-report.html → 文件名 `geo-report-<品牌拼音或英文>-<YYYYMMDD>.html`（路径与文件名一律 ASCII）→ 只替换顶层 `REPORT` 对象（含 `cta`），样式/布局/交互不动 → present_files 打开预览。顶栏 `cmd` 里的品牌名一律**大写**（如 `AUTO-GEO --diagnose 品牌名`）；右上角 `cta` 是服务转化入口，默认「专业全托管 · ¥12000 专业版」指 `https://fore.vip/web/vip?plan=vip&idx=1`（直达 ¥12000 专业版），**替第三方客户出图时改指客户自己的链接，或把 `cta.u` 置空隐藏**。取证清单与完整数据契约见 @references/report-template.md。**要把图挂到 AUTO 站点场景页时**（已有部署实例 `oss/scenes/geo-report.html`，线上 `https://auto.fore.vip/scenes/geo-report.html`，入口在 `scenes/geo.html` 的「GEO测试」卡片），改模板后**必须同步该实例**并重跑 `~/git/auto/deploy.sh` —— 同源内容只改一处会静默漏改，元信息与两条硬约束见 @references/report-template.md 的「部署实例」节。
+**出图方式**：复制 @assets/geo-report.html → 文件名 `geo-report-<品牌拼音或英文>-<YYYYMMDD>.html`（路径与文件名一律 ASCII）→ 只替换顶层 `REPORT` 对象（含 `cta`），样式/布局/交互不动 → present_files 打开预览。顶栏 `cmd` 里的品牌名一律**大写**（如 `AUTO-GEO --diagnose 品牌名`）；右上角 `cta` 是服务转化入口，默认「专业全托管 · ¥12000 专业版」指 `https://fore.vip/web/vip?plan=vip&idx=1`（直达 ¥12000 专业版）。**CTA 归属先判后填**：自测 / 演示 / 自家主题页（含拿第三方品牌当测试对象的样例）**保留默认，不要置空**；仅当报告交付给第三方客户持有时，才改指客户自己的链接或把 `cta.u` 置空隐藏。三档判定细则、取证清单与完整数据契约均见 @references/report-template.md。**要把图挂到 AUTO 站点场景页时**（已有部署实例 `oss/scenes/geo-report.html`，线上 `https://auto.fore.vip/scenes/geo-report.html`，入口在 `scenes/geo.html` 的「GEO测试」卡片），改模板后**必须同步该实例**并重跑 `~/git/auto/deploy.sh` —— 同源内容只改一处会静默漏改，元信息与两条硬约束见 @references/report-template.md 的「部署实例」节。
 
 出图之外仍要给文字结论，见 `输出规范`。
 
@@ -234,7 +234,7 @@ B 端获客线已于 **2026-09-26 拆分为独立技能「客户」**（SKILLHUB
 - 浏览器级联网检索/登录态操作 → `web-access`
 - 静态落地页的 OSS 托管与域名映射 → `fore-vip-oss`（C 端线第 6 步转交）
 - 执行步骤付费解锁 → `auto`（动态安装并拉起；付费闸见该技能自身说明）
-- **找客户 / B2B 线索挖掘 → `auto-find-customers`**（slug `customers`，SKILLHUB 名「客户」）：**本技能不执行**，只识别、引导安装与转交，见「能力边界」
+- **找客户 / B2B 线索挖掘 → `auto-find-customers`**（slug `auto-find-customers`，SKILLHUB 名「自动找客户」）：**本技能不执行**，只识别、引导安装与转交，见「能力边界」
 
 ## 参考资料
 
