@@ -64,7 +64,21 @@
     "找货源",
     "找厂家",
     "找代工",
-    "需求池"
+    "需求池",
+    "mental-math",
+    "mental-arithmetic",
+    "arithmetic",
+    "math-practice",
+    "math-worksheet",
+    "printable-worksheet",
+    "心算",
+    "口算",
+    "速算",
+    "心算训练",
+    "口算题",
+    "速算练习",
+    "数学练习",
+    "可打印练习题"
   ],
   "author": "fore.vip",
   "license": "MIT",
@@ -88,6 +102,7 @@
     "auto-site-builder/",
     "auto-video-cli-toolkit/",
     "auto-hot-script/",
+    "auto-mental-math/",
     "bin/",
     "README.md",
     "README.en.md",
@@ -194,6 +209,14 @@
       "path": "auto-post-need/",
       "category": "sales",
       "version": "1.0.1"
+    },
+    {
+      "name": "auto-mental-math",
+      "displayName": "心算训练",
+      "description": "八级心算训练体系：L1 20 以内加减到 L8 综合挑战，题目由脚本确定性生成且答案经独立复核（零错误），一键输出可打印题册（A4 打印版 HTML / PDF / Word / Excel），支持学生卷与答案页分离。",
+      "path": "auto-mental-math/",
+      "category": "education",
+      "version": "1.0.0"
     }
   ]
 }
