@@ -3,8 +3,8 @@ name: auto-video-cli-toolkit
 slug: video-cli
 displayName: 视频剪辑
 display_name: 视频剪辑
-display_name_en: Video Toolkit
-description: 视频工具包（fore.vip）。面向不懂命令行的用户，把「下载网址里的视频 / 视频太大压小一点 / 剪掉一段 / 切片 / 拼成一个 / 转竖屏发抖音 / 加字幕去字幕 / 提取或替换音频 / 转格式 / 做封面动图 / 一整个文件夹都要处理」这类口语需求，变成一次不用理解任何技术细节的完整处理。首次使用先探测本机环境（ffmpeg / yt-dlp / whisper / auto-editor 等），按操作系统给出最佳安装位置与命令并引导安装，没有管理员权限时走用户级兜底；随后探测素材参数（分辨率、时长、方向、音轨、字幕轨），自动推导分辨率、码率、输出路径等全部参数，用户只选结果、不填参数；本机引擎能力缺陷（如未编译字幕烧录能力）提前告知，不等失败才说。当用户说「视频压缩 / 视频太大了 / 微信发不了 / 剪视频 / 视频拼接 / 转竖屏 / 发抖音视频号小红书 / 提取字幕 / 去字幕 / 语音转文字 / 提取音频 / 换背景音乐 / 视频转格式 / 抽帧做封面 / 转 GIF / 去水印台标 / 批量处理视频 / 视频处理命令报错」时使用。也用于询问本机具备哪些视频处理能力、该装哪些视频工具。
+display_name_en: Video Editing
+description: 视频剪辑（fore.vip）。面向不懂命令行的用户，把「下载网址里的视频 / 视频太大压小一点 / 剪掉一段 / 切片 / 拼成一个 / 转竖屏发抖音 / 加字幕去字幕 / 提取或替换音频 / 转格式 / 做封面动图 / 一整个文件夹都要处理」这类口语需求，变成一次不用理解任何技术细节的完整处理。首次使用先探测本机环境（ffmpeg / yt-dlp / whisper / auto-editor 等），按操作系统给出最佳安装位置与命令并引导安装，没有管理员权限时走用户级兜底；随后探测素材参数（分辨率、时长、方向、音轨、字幕轨），自动推导分辨率、码率、输出路径等全部参数，用户只选结果、不填参数；本机引擎能力缺陷（如未编译字幕烧录能力）提前告知，不等失败才说。当用户说「视频压缩 / 视频太大了 / 微信发不了 / 剪视频 / 视频拼接 / 转竖屏 / 发抖音视频号小红书 / 提取字幕 / 去字幕 / 语音转文字 / 提取音频 / 换背景音乐 / 视频转格式 / 抽帧做封面 / 转 GIF / 去水印台标 / 批量处理视频 / 视频处理命令报错」时使用。也用于询问本机具备哪些视频处理能力、该装哪些视频工具。
 description_zh: 面向不懂命令行的用户的视频处理助手。先探测本机环境并按操作系统引导安装所需工具（含无管理员权限的用户级兜底），再把口语化需求映射为可直接执行的命令，自动补全分辨率、码率、输出路径等全部参数；素材探测覆盖方向、时长、音轨与字幕轨。覆盖压缩体积、裁剪拼接、竖屏适配、平台发布规格、音量与降噪、字幕提取与生成、抽帧封面、GIF、区域去水印、批量处理。全程只读原文件、绝不覆盖、绝不删除。
 description_en: "A video toolkit for people who would rather not touch the command line. It turns plain-language requests — this video is too big to send, cut out a clip, join these together, make it vertical for short-video platforms, add or remove subtitles, extract or replace the audio, convert the format, grab a cover frame, process a whole folder — into complete processing without the user learning a single flag. On first use it probes the machine (ffmpeg / yt-dlp / whisper / auto-editor and friends), then guides installation at the best location for the operating system, with a no-admin user-level fallback. It then probes the source file (resolution, duration, orientation, audio and subtitle tracks) and fills in every parameter — resolution, bitrate, output path — so the user picks an outcome instead of typing flags. Known engine limitations (such as a build without subtitle burn-in) are disclosed up front rather than after a failure. Use it for video compression, trimming, concatenation, vertical reframing, platform publish specs, audio cleanup, subtitle extraction or generation, cover frames, GIFs, logo removal and batch processing; also for asking what video tooling this machine has or what should be installed."
 category: media
@@ -36,6 +36,8 @@ triggers:
   - "转 GIF"
   - "去水印"
   - "批量处理视频"
+  - "下载视频"
+  - "视频切片"
   - "视频处理命令报错"
 negative_triggers:
   - "图片批处理（应走图像处理能力）"
