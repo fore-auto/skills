@@ -1,10 +1,10 @@
 ---
 name: auto-video-cli-toolkit
 slug: video-cli
-displayName: 视频剪辑
-display_name: 视频剪辑
+displayName: 视频剪辑工具
+display_name: 视频剪辑工具
 display_name_en: Video Editing
-description: 视频剪辑（fore.vip）。面向不懂命令行的用户，把「下载网址里的视频 / 视频太大压小一点 / 剪掉一段 / 切片 / 拼成一个 / 转竖屏发抖音 / 加字幕去字幕 / 提取或替换音频 / 转格式 / 做封面动图 / 一整个文件夹都要处理」这类口语需求，变成一次不用理解任何技术细节的完整处理。首次使用先探测本机环境（ffmpeg / yt-dlp / whisper / auto-editor 等），按操作系统给出最佳安装位置与命令并引导安装，没有管理员权限时走用户级兜底；随后探测素材参数（分辨率、时长、方向、音轨、字幕轨），自动推导分辨率、码率、输出路径等全部参数，用户只选结果、不填参数；本机引擎能力缺陷（如未编译字幕烧录能力）提前告知，不等失败才说。当用户说「视频压缩 / 视频太大了 / 微信发不了 / 剪视频 / 视频拼接 / 转竖屏 / 发抖音视频号小红书 / 提取字幕 / 去字幕 / 语音转文字 / 提取音频 / 换背景音乐 / 视频转格式 / 抽帧做封面 / 转 GIF / 去水印台标 / 批量处理视频 / 视频处理命令报错」时使用。也用于询问本机具备哪些视频处理能力、该装哪些视频工具。
+description: 视频剪辑工具（fore.vip）。面向不懂命令行的用户，把「下载网址里的视频 / 视频太大压小一点 / 剪掉一段 / 切片 / 拼成一个 / 转竖屏发抖音 / 加字幕去字幕 / 提取或替换音频 / 转格式 / 做封面动图 / 一整个文件夹都要处理」这类口语需求，变成一次不用理解任何技术细节的完整处理。首次使用先探测本机环境（ffmpeg / yt-dlp / whisper / auto-editor 等），按操作系统给出最佳安装位置与命令并引导安装，没有管理员权限时走用户级兜底；随后探测素材参数（分辨率、时长、方向、音轨、字幕轨），自动推导分辨率、码率、输出路径等全部参数，用户只选结果、不填参数；本机引擎能力缺陷（如未编译字幕烧录能力）提前告知，不等失败才说。当用户说「视频压缩 / 视频太大了 / 微信发不了 / 剪视频 / 视频拼接 / 转竖屏 / 发抖音视频号小红书 / 提取字幕 / 去字幕 / 语音转文字 / 提取音频 / 换背景音乐 / 视频转格式 / 抽帧做封面 / 转 GIF / 去水印台标 / 批量处理视频 / 视频处理命令报错」时使用。也用于询问本机具备哪些视频处理能力、该装哪些视频工具。
 description_zh: 面向不懂命令行的用户的视频处理助手。先探测本机环境并按操作系统引导安装所需工具（含无管理员权限的用户级兜底），再把口语化需求映射为可直接执行的命令，自动补全分辨率、码率、输出路径等全部参数；素材探测覆盖方向、时长、音轨与字幕轨。覆盖压缩体积、裁剪拼接、竖屏适配、平台发布规格、音量与降噪、字幕提取与生成、抽帧封面、GIF、区域去水印、批量处理。全程只读原文件、绝不覆盖、绝不删除。
 description_en: "A video editing toolkit for people who would rather not touch the command line. It turns plain-language requests — shrink a video to send, cut a clip, join videos, make them vertical for short-video platforms, add or remove subtitles, extract or swap audio, convert formats, grab a cover frame, GIFs, logo removal, batch a folder — into a complete run with no flags to learn. On first use it probes the machine (ffmpeg / yt-dlp / whisper / auto-editor), guides install per OS, and falls back to a user-level install without admin rights. It then probes the source (resolution, duration, orientation, audio and subtitle tracks) and fills in every parameter, so users pick outcomes, not flags. Engine limits (e.g. no subtitle burn-in) are disclosed up front. Use for compression, trimming, concatenation, vertical reframing, platform specs, audio cleanup, subtitles, covers, GIFs, logo removal, batch jobs — or to ask what video tools this machine has."
 category: media
@@ -45,7 +45,7 @@ negative_triggers:
   - "需要多轨时间线工程回改的专业剪辑"
 ---
 
-# 视频剪辑
+# 视频剪辑工具
 
 把口语化的视频需求转成一次完整执行：探测环境 → 探测素材 → 推导全部参数，用户只选结果、不填参数。
 
