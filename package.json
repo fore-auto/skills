@@ -78,7 +78,14 @@
     "口算题",
     "速算练习",
     "数学练习",
-    "可打印练习题"
+    "可打印练习题",
+    "academic-index",
+    "academic",
+    "literature",
+    "学术索引",
+    "文献检索",
+    "查文献",
+    "找论文"
   ],
   "author": "fore.vip",
   "license": "MIT",
@@ -103,6 +110,7 @@
     "auto-video-cli-toolkit/",
     "auto-hot-script/",
     "auto-mental-math/",
+    "auto-academic-index/",
     "bin/",
     "README.md",
     "README.en.md",
@@ -216,6 +224,14 @@
       "description": "八级心算训练体系：L1 20 以内加减到 L8 综合挑战，题目由脚本确定性生成且答案经独立复核（零错误），一键输出可打印题册（A4 打印版 HTML / PDF / Word / Excel），支持学生卷与答案页分离。",
       "path": "auto-mental-math/",
       "category": "education",
+      "version": "1.0.0"
+    },
+    {
+      "name": "auto-academic-index",
+      "displayName": "学术索引",
+      "description": "输入主题、关键词或文档，按高权重优先逐级降级聚合学术资料：模型知识 + 搜索引擎 + 学术头部站点优先，不足时下沉 GitHub 与社区，仍不可得提示改用深度分析资料；跨语言按篇幅翻译并标存疑差异，全程溯源、不编造，结束前询问关键词扩展分析与下一步计划。",
+      "path": "auto-academic-index/",
+      "category": "research",
       "version": "1.0.0"
     }
   ]
