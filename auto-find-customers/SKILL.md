@@ -45,13 +45,13 @@ triggers:
 
 | 用户会说 | 实际要做的 | 去向 |
 |---|---|---|
-| 找客户 / 帮我找客户 / 客户挖掘 / 获客 / 潜在客户 / 下游客户 / 销售线索 / 找买家 | F1→F6 全流程（F0 只做前置确认，不查库） | `workflow.md` F1 起 |
-| 我的货 / 服务卖给谁 | 从产业链下游分析切入 | `workflow.md` F2 |
-| 要长期管理客户 / 多人跟进 / 建个 CRM / 把线索存到自己库 | F4A 建库并迁入；先问清新建还是并入已有库 | `workflow.md` F4A → `crm-system.md` |
-| 查线索库 / 我的客户有哪些 / 跟进状态 / 改某家公司状态 | 仅此情形查库，不重新采集 | `crm-api.md` 检索 / 更新 |
-| 线索太少 / 怎么让客户找上门 | F5 稀缺补偿：发布获客 | `workflow.md` F5 → `channels.md` |
-| 给公开邮箱的客户发触达邮件 | F5 邮件直推并回写状态 | `workflow.md` F5 → `outreach.md` |
-| 服务连不上 / 没有密钥 | 降级本地 CSV | `lead-store.md` CSV 兜底 |
+| 找客户 / 帮我找客户 / 客户挖掘 / 获客 / 潜在客户 / 下游客户 / 销售线索 / 找买家 | F1→F6 全流程（F0 只做前置确认，不查库） | `references/workflow.md` F1 起 |
+| 我的货 / 服务卖给谁 | 从产业链下游分析切入 | `references/workflow.md` F2 |
+| 要长期管理客户 / 多人跟进 / 建个 CRM / 把线索存到自己库 | F4A 建库并迁入；先问清新建还是并入已有库 | `references/workflow.md` F4A → `references/crm-system.md` |
+| 查线索库 / 我的客户有哪些 / 跟进状态 / 改某家公司状态 | 仅此情形查库，不重新采集 | `references/crm-api.md` 检索 / 更新 |
+| 线索太少 / 怎么让客户找上门 | F5 稀缺补偿：发布获客 | `references/workflow.md` F5 → `references/channels.md` |
+| 给公开邮箱的客户发触达邮件 | F5 邮件直推并回写状态 | `references/workflow.md` F5 → `references/outreach.md` |
+| 服务连不上 / 没有密钥 | 降级本地 CSV | `references/lead-store.md` CSV 兜底 |
 | 只问本技能能干嘛 | 仅介绍，不展开 | 本文件定位段 |
 
 ## 文件路由
