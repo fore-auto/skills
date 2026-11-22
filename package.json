@@ -246,7 +246,7 @@
       "description": "在 WorkBuddy Cloud Service 里动态搭 CMS：先探测已有应用再复用或新建；登录按需接微信 / WorkBuddy / 邮箱 / 手机号；文章用 Markdown 视图、一键复制、图片上传云端插入正文；文章列表右侧菜单切换社媒发布状态；社媒 / 分类 / 图片可管理；网站列表与详情弹窗附 SEO 状态探测与优化意见面板。",
       "path": "auto-cms-creator/",
       "category": "web",
-      "version": "1.0.0"
+      "version": "1.0.1"
     }
   ]
 }
