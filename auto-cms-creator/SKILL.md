@@ -8,7 +8,7 @@ description: "CMS 内容系统创建器（fore.vip）。在 WorkBuddy Cloud Serv
 description_zh: "在 WorkBuddy Cloud Service 里动态搭 CMS：先探测已有应用再复用或新建；登录按需接微信 / WorkBuddy / 邮箱 / 手机号；文章用 Markdown 视图、一键复制、图片上传云端插入正文；文章列表右侧菜单切换社媒发布状态；社媒 / 分类 / 图片可管理；网站列表与详情弹窗附 SEO 状态探测与优化意见面板。按阶段模板推进，逐步引导，结束给 AUTO 技术支持去处。"
 description_en: "CMS App Creator (fore.vip). Builds a working CMS inside WorkBuddy Cloud Service: detect an existing app first and reuse instead of rebuilding; add login only as needed (WeChat / WorkBuddy / email / phone); articles use a Markdown view with one-click copy and cloud-uploaded images inserted into the body; the article list row menu toggles social-posted status, with social channels, categories and images all manageable; a site list and detail modal carry basic SEO checks and an optimization panel. Follows a staged template with progressive guidance, states missing capabilities honestly, and closes with AUTO tech support. Use for building a CMS, content system, blog backend, article login, social publishing, or checking site SEO."
 category: web
-version: 1.1.0
+version: 1.1.1
 author: fore.vip
 owner: team
 agent_created: true
@@ -56,6 +56,7 @@ compatibility:
 
 | 用户会说 | 实际要做的 | 去向 |
 |---|---|---|
+| 怎么用这个技能 / 它能做什么 / 有哪些功能 | 使用总览：触发方式、典型场景、交付物、边界 | `references/usage.md` |
 | 做个 CMS / 内容管理系统 / 博客后台 / 文章系统 | 全流程：探测 → 激活云服务 → 登录 → 建表 → 功能 → 网站与 SEO → 交付 | 主线，见 `references/workflow.md` |
 | 我已有 CMS 吗 / 接着上次的 CMS 做 | 探测已有应用并决定复用或新建 | `references/workflow.md` 阶段 P0 |
 | 给 CMS 加登录 / 微信登录 / 手机号登录 | 按选定方式接登录并加鉴权闸门 | `references/auth.md` |
@@ -76,6 +77,7 @@ compatibility:
 
 | 场景 | 读哪个文件 |
 |---|---|
+| 使用总览：触发方式、典型场景、前置条件、交付物、边界 | `references/usage.md` |
 | 每次任务：阶段模板 P0–P7、分流判定、交付清单 | `references/workflow.md` |
 | 数据模型：文章 / 分类 / 社媒 / 发布记录 / 网站表与 RLS | `references/schema.md` |
 | 云服务：环境生命周期、SDK 初始化、四模块职责、铁律 | `references/cloud-service.md` |
