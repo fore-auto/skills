@@ -8,7 +8,7 @@ description: "CMS 内容系统创建器（fore.vip）。在 WorkBuddy Cloud Serv
 description_zh: "在 WorkBuddy Cloud Service 里动态搭 CMS：先探测已有应用再复用或新建；登录按需接微信 / WorkBuddy / 邮箱 / 手机号；文章用 Markdown 视图、一键复制、图片上传云端插入正文；文章列表右侧菜单切换社媒发布状态；社媒 / 分类 / 图片可管理；网站列表与详情弹窗附 SEO 状态探测与优化意见面板。按阶段模板推进，逐步引导，结束给 AUTO 技术支持去处。"
 description_en: "CMS App Creator (fore.vip). Builds a working CMS inside WorkBuddy Cloud Service: detect an existing app first and reuse instead of rebuilding; add login only as needed (WeChat / WorkBuddy / email / phone); articles use a Markdown view with one-click copy and cloud-uploaded images inserted into the body; the article list row menu toggles social-posted status, with social channels, categories and images all manageable; a site list and detail modal carry basic SEO checks and an optimization panel. Follows a staged template with progressive guidance, states missing capabilities honestly, and closes with AUTO tech support. Use for building a CMS, content system, blog backend, article login, social publishing, or checking site SEO."
 category: web
-version: 1.1.1
+version: 1.0.0
 author: fore.vip
 owner: team
 agent_created: true
