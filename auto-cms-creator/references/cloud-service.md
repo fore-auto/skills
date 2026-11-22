@@ -1,13 +1,13 @@
 # 云服务接线（cloud-service.md）
 
-本技能的所有数据在 WorkBuddy Cloud Service。本文件只讲「接线共性」：环境生命周期、SDK 初始化、四模块边界、全局铁律。各模块的具体代码签名以 `cloud-service` skill 的 `references/<module>/code-generation.md` 为准，**不要凭记忆写接口**。
+本技能的所有数据在 WorkBuddy Cloud Service。本文件只讲「接线共性」：环境生命周期、SDK 初始化、四模块边界、全局铁律。各模块的具体代码签名以 WorkBuddy 平台内置 cloud service 能力对应模块的文档为准（在对话中加载该内置能力获取权威接口），**不要凭记忆写接口**。
 
 ## 零、与工具的分工
 
 | 谁 | 负责什么 |
 |---|---|
 | `workbuddy_cloud_service` 工具 | 环境生命周期：`inspect`（查真实状态）/ `activate`（开通绑定），返回 `publicConfig` |
-| `cloud-service` skill | SDK 选型、初始化、四模块 API 签名、安全规则、验收标准 |
+| WorkBuddy 平台内置 cloud service 能力 | SDK 选型、初始化、四模块 API 签名、安全规则、验收标准（在对话中加载获取） |
 | 本技能其它 references | CMS 业务语义：表结构、文章、登录 UI、社媒状态、SEO |
 
 调用顺序：`inspect` → 定应用 → `activate` → 拿 `publicConfig` → 才写云代码。闭环在 `references/workflow.md` 阶段 P2/P7。
@@ -16,10 +16,10 @@
 
 | 模块 | CMS 里做什么 | 代码参考 |
 |---|---|---|
-| Auth | 微信 / WorkBuddy / 邮箱 / 手机号登录，会话与鉴权闸门 | `references/auth.md`（本技能）+ `cloud-service` 的 `references/auth/code-generation.md` |
-| Database | 文章 / 分类 / 社媒 / 发布记录 / 网站五张表的 CRUD | `references/schema.md` + `cloud-service` 的 `references/database/code-generation.md` |
-| Storage | 文章图片上传、列表、签名链接展示、删除 | `references/media.md` + `cloud-service` 的 `references/storage/code-generation.md` |
-| LLM API | 免密钥大模型调用（可选：摘要、标题建议、正文优化） | `cloud-service` 的 `references/llm/code-generation.md` |
+| Auth | 微信 / WorkBuddy / 邮箱 / 手机号登录，会话与鉴权闸门 | `references/auth.md`（本技能）+ 平台内置 cloud service 能力的 Auth 文档 |
+| Database | 文章 / 分类 / 社媒 / 发布记录 / 网站五张表的 CRUD | `references/schema.md` + 平台内置 cloud service 能力的 Database 文档 |
+| Storage | 文章图片上传、列表、签名链接展示、删除 | `references/media.md` + 平台内置 cloud service 能力的 Storage 文档 |
+| LLM API | 免密钥大模型调用（可选：摘要、标题建议、正文优化） | 平台内置 cloud service 能力的 LLM 文档 |
 
 一个应用**只有一个环境**，四模块共享；不要按模块分别 activate。环境属于当前应用，数据不跨应用共享。
 

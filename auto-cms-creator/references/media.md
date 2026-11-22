@@ -1,6 +1,6 @@
 # 图片管理（media.md）
 
-图片统一存 WorkBuddy Cloud Service 的 Storage（`runtime` bucket），前端只通过 `cloud.storage.*` 操作，不手写 fetch、不建公共 bucket。完整 API 签名以 `cloud-service` skill 的 `references/storage/code-generation.md` 为准。
+图片统一存 WorkBuddy Cloud Service 的 Storage（`runtime` bucket），前端只通过 `cloud.storage.*` 操作，不手写 fetch、不建公共 bucket。完整 API 签名以 WorkBuddy 平台内置 cloud service 能力的 Storage 模块文档为准（在对话中加载该内置能力获取权威接口），不凭记忆写。
 
 ## 零、铁律
 
@@ -112,7 +112,7 @@ try {
 
 - 路径非法：`CloudStoragePathError` 在请求发出前抛出，属前端 bug，修路径生成逻辑。
 - API 失败：`CloudStorageError`，按 `error.kind` 给用户可读提示（网络 / 权限 / 额度）。
-- 管理页 Storage 无法列根目录 / 建文件夹时，按 `cloud-service` 的 `references/storage/management.md` 判断：绑定的环境可能不含 Storage 资源，需要换含 Storage 的环境；**不在 SDK 代码里补偿**。
+- 管理页 Storage 无法列根目录 / 建文件夹时，按 WorkBuddy 平台内置 cloud service 能力的 Storage 管理文档判断：绑定的环境可能不含 Storage 资源，需要换含 Storage 的环境；**不在 SDK 代码里补偿**。
 
 ## 九、验收清单
 

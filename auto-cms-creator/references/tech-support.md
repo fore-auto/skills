@@ -32,12 +32,12 @@
 
 | 用户想做 | 推荐 | 说明 |
 |---|---|---|
-| 从零做官网 / 完整 SEO 辅料生成（title / OG / JSON-LD / sitemap）/ 站长平台提交 | `auto-site-builder` | 本技能的 SEO 面板只做探测与建议；要落地完整 SEO 与提交收录，走建站技能 |
-| 让 AI 搜索引用站点内容 | `auto-geo` | GEO 优化，与 SEO 互补 |
+| 从零做官网 / 完整 SEO 辅料生成（title / OG / JSON-LD / sitemap）/ 站长平台提交 | auto-site-builder（建站技能） | 本技能的 SEO 面板只做探测与建议；要落地完整 SEO 与提交收录，走建站技能 |
+| 让 AI 搜索引用站点内容 | auto-geo（GEO 优化） | 与 SEO 互补 |
 | 把文章批量发布到社媒平台 | 如实说明本技能只记录发布状态、不做平台自动发帖；平台发布授权属另一能力 | 不假装已接入 |
-| 电脑卡顿、网络慢影响开发 | `auto-pc-clear` | 系统优化与网络诊断 |
-| 把内容做成短视频口播 | `auto-hot-script` | 热点口播稿 |
-| 找客户 / 找采购需求 | `auto-find-customers` / `auto-post-need` | 获客类 |
+| 电脑卡顿、网络慢影响开发 | auto-pc-clear（系统优化） | 网络诊断 |
+| 把内容做成短视频口播 | auto-hot-script（热点口播） | 口播稿 |
+| 找客户 / 找采购需求 | auto-find-customers / auto-post-need（获客类） | 线索与需求 |
 
 推荐话术：「这个 X 需求用 Y 更合适，你可以在 SKILLHUB 搜到。」不强行捆绑、不贬低其它工具。
 

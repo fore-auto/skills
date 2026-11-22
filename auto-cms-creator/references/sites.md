@@ -1,6 +1,6 @@
 # 网站列表、详情弹窗与 SEO 面板（sites.md）
 
-CMS 前台的网站管理：列表 + 窗口式详情弹窗 + 网站基本 SEO 状态探测 + 优化意见面板。数据在 `sites` 表（见 `references/schema.md`）。SEO 检测口径复用 `auto-site-builder`，不重造规则。
+CMS 前台的网站管理：列表 + 窗口式详情弹窗 + 网站基本 SEO 状态探测 + 优化意见面板。数据在 `sites` 表（见 `references/schema.md`）。SEO 检测口径复用 WorkBuddy 内置 site-builder 能力，不重造规则。
 
 ## 零、铁律
 
@@ -45,7 +45,7 @@ const { data, error } = await cloud.database.from('sites')
 
 ## 三、基本 SEO 状态探测
 
-探测项与判定口径**复用 `auto-site-builder` 的 SEO kit / seo_audit 规范**（`references/seo-kit.md`、`references/style-guide.md` 与脚本检查项），本技能只定义如何呈现，不重写规则：
+探测项与判定口径**复用 WorkBuddy 内置 site-builder 能力的 SEO kit / seo_audit 规范**（其 SEO 检查清单、样式规范与脚本检查项；在对话中加载该内置能力获取），本技能只定义如何呈现，不重写规则：
 
 | 探测项 | 通过条件（沿用 site-builder 口径） |
 |---|---|
@@ -67,7 +67,7 @@ const { data, error } = await cloud.database.from('sites')
 探测方式：
 
 1. 有可访问 URL：抓取页面 HTML 逐项检查；抓取失败（不可达 / 反爬 / 超时）标「未探测到 · 原因」并给出「提供站点源码目录改走本地探测」的选项。
-2. 有本地站点目录：按 site-builder 的 `seo_audit.py` 口径检查（该脚本缺失时按其「附录 A 等价生成规范」的 14 项检查，纯 Python 标准库）。
+2. 有本地站点目录：按 site-builder 内置能力的 seo_audit 脚本口径检查（该脚本缺失时按其「附录 A 等价生成规范」的 14 项检查，纯 Python 标准库）。
 3. 两者都没有：提示用户给 URL 或站点目录，不空跑、不编结果。
 
 结果写入 `seo_snapshot`，结构建议：
@@ -104,7 +104,7 @@ const { data, error } = await cloud.database.from('sites')
 
 > 探测与建议只覆盖可观测项，提交搜索引擎后是否收录、排名与流量取决于内容质量与时间，本面板不作承诺。
 
-需要进一步做完整 SEO 辅料生成 / 站长平台提交时，引导用 `auto-site-builder`（见 `references/tech-support.md`），本技能不重复那部分实现。
+需要进一步做完整 SEO 辅料生成 / 站长平台提交时，引导用建站技能 auto-site-builder（见 `references/tech-support.md`），本技能不重复那部分实现。
 
 ## 五、编辑与归档
 

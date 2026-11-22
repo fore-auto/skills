@@ -26,7 +26,7 @@
 
 ## 二、文章 CRUD（前端接线）
 
-方法签名以 `cloud-service` skill 的 `references/database/code-generation.md` 为准。语义如下：
+方法签名以 WorkBuddy 平台内置 cloud service 能力的 Database 模块文档为准（在对话中加载该内置能力获取权威接口）。语义如下：
 
 | 操作 | 语义 |
 |---|---|

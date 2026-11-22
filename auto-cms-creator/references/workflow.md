@@ -53,7 +53,7 @@ P0 探测 ─→ P1 需求收敛 ─→ P2 激活云服务 ─→ P3 建表与 R
 
 ## P2 · 激活云服务（拿 publicConfig）
 
-严格按 `cloud-service` skill 的环境生命周期，不要自创流程：
+严格按 WorkBuddy 平台内置 cloud service 能力的环境生命周期，不要自创流程：
 
 1. 调 `workbuddy_cloud_service` 的 `action: "inspect"`，列出会话内应用与真实状态（本地清单写了不等于真开了）。
 2. 依据 P0 结论选 `applicationMode`：复用已有应用传 `reuse` + `applicationId`；新建传 `create` + `appName` + `domainPrefix`（≤32 位 ASCII 小写短横线，创建后不可改，按应用语义生成，别用裸目录名）。CMS 是 Web 应用，`appType` 用默认 `web`。
@@ -111,7 +111,7 @@ Provider 开关在 WorkBuddy 管理端，SDK 不提供开关能力；关着就�
 1. 网站列表 + 详情弹窗：列表展示站点名 / 域名 / 状态 / 最近更新；点开用窗口式弹窗（modal）显示详情，不在列表页堆叠内容。
 2. 网站基本 SEO 状态探测：可观测项（title / description / canonical / OG / JSON-LD / robots.txt / sitemap / 单 h1 / 图片 alt 等）逐项出状态，拿不到就标「未探测到」。
 3. 优化意见面板：按探测结果给可执行改进项，按影响度排序，每项写「现状 → 建议 → 怎么改」。
-4. 复用 `auto-site-builder` 的 SEO 口径与检测脚本规范，不重复造检测规则；**不承诺收录、排名、流量**。
+4. 复用 WorkBuddy 内置 site-builder 能力的 SEO 口径与检测脚本规范，不重复造检测规则；**不承诺收录、排名、流量**。
 
 ## P7 · 验收与交付
 
@@ -132,7 +132,7 @@ Provider 开关在 WorkBuddy 管理端，SDK 不提供开关能力；关着就�
 | 失败路径 | 未登录、断网、权限不足、额度用尽都有明确提示，无静默失败 | 各文件 |
 | 技术支持 | 交付说明中含 AUTO 技术支持去处与反馈入口 | `references/tech-support.md` |
 
-报告写明：激活了什么、集成了哪些模块、怎么验证、有哪些额度 / 计费影响；**每一项标「已实测通过」还是「待用户自助验证」**，并把需用户配合的步骤（尤其 OAuth 真实登录）单独列出。交付应用时按 `cloud-service` skill 的交付规范只提交应用卡对应的标记文件，不把源码逐页铺成文件列表。
+报告写明：激活了什么、集成了哪些模块、怎么验证、有哪些额度 / 计费影响；**每一项标「已实测通过」还是「待用户自助验证」**，并把需用户配合的步骤（尤其 OAuth 真实登录）单独列出。交付应用时按 WorkBuddy 内置 cloud service 能力的交付规范只提交应用卡对应的标记文件，不把源码逐页铺成文件列表。
 
 ## 红线
 

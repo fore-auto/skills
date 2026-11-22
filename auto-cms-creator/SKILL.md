@@ -41,7 +41,7 @@ compatibility:
 ## 基本规则（不可协商）
 
 1. **先探测再动手**：任何创建前先确认当前应用是否已存在 CMS（表结构 / 已有页面）；已存在则复用升级，不重复建、不覆盖既有数据。探测方法见 `references/workflow.md` 阶段 P0。
-2. **云服务走官方通路**：环境生命周期用 `workbuddy_cloud_service` 工具，SDK 与四模块 API 严格按 `cloud-service` skill 的 references 写，不臆造接口、不手写 `/.cloud/**` 的 fetch、不用 localStorage 冒充云端。**activate 未确认成功前不写任何云代码。**
+2. **云服务走官方通路**：环境生命周期用 `workbuddy_cloud_service` 工具；SDK 与四模块 API 一律通过 WorkBuddy 平台内置的 cloud service 能力获取权威签名（在对话中加载该内置能力，按其 auth / database / storage / llm 文档确认接口），不臆造接口、不手写 `/.cloud/**` 的 fetch、不用 localStorage 冒充云端。**activate 未确认成功前不写任何云代码。**
 3. **登录按需开启**：微信 / WorkBuddy / 邮箱 / 手机号四种方式由用户点选，不默认全开；每种都必须走官方 SDK 方法，并遵守登录开关与回调路由的约束（见 `references/auth.md`）。
 4. **文章统一 Markdown 视图**：文章正文用 Markdown 编辑与预览，一键复制给出纯 Markdown 源；图片先上传云端文件系统拿到链接再插入正文，不存本地路径（见 `references/articles.md`、`references/media.md`）。
 5. **发布状态就地切换**：文章列表右侧菜单直接改「是否已发布到社媒」状态，不进详情页绕路；社媒、分类、图片各自可增删改（见 `references/social.md`、`references/taxonomy.md`、`references/media.md`）。

@@ -144,7 +144,7 @@ const cloud = WorkBuddyCloud.createWorkBuddyCloud({
 })
 ```
 
-- 读文章：`cloud.database.from('articles').select('*').eq(...).order('created_at', {ascending:false})`，具体方法签名以 `cloud-service` skill 的 `references/database/code-generation.md` 为准，不凭记忆写。
+- 读文章：`cloud.database.from('articles').select('*').eq(...).order('created_at', {ascending:false})`，具体方法签名以 WorkBuddy 平台内置 cloud service 能力的 Database 模块文档为准（在对话中加载该内置能力获取权威接口），不凭记忆写。
 - 写文章 / 改状态：`.insert(...)` / `.update({...}).eq('id', id)`；**不传 `owner_id`**，由服务端默认值 + RLS 保证归属。
 - 图片：`cloud.storage.userPath(uid, 'articles/<uuid>.png')` + `cloud.storage.upload(...)`，展示用 `createSignedUrl(path, 600)`，见 `references/media.md`。
 - 所有读写前先过鉴权闸门：`cloud.auth.getSession()` 无 session 就跳登录，见 `references/auth.md`。

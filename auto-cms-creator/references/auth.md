@@ -1,6 +1,6 @@
 # 登录四方式（auth.md）
 
-CMS 支持四种登录：微信、WorkBuddy、邮箱、手机号。**按需开启**，用户点选哪几种就实现哪几种，不默认全开。所有方法来自 `@tencent-ai/workbuddy-cloud-sdk`，初始化见 `references/cloud-service.md`。完整签名与验收以 `cloud-service` skill 的 `references/auth/code-generation.md` 为准。
+CMS 支持四种登录：微信、WorkBuddy、邮箱、手机号。**按需开启**，用户点选哪几种就实现哪几种，不默认全开。所有方法来自 `@tencent-ai/workbuddy-cloud-sdk`，初始化见 `references/cloud-service.md`。完整签名与验收以 WorkBuddy 平台内置 cloud service 能力的 Auth 模块文档为准（在对话中加载该内置能力获取权威接口），不凭记忆写。
 
 ## 零、选择规则
 
