@@ -8,7 +8,7 @@ description: "CMS 内容系统创建器（fore.vip）。在 WorkBuddy Cloud Serv
 description_zh: "在 WorkBuddy Cloud Service 里动态搭 CMS：先探测已有应用再复用或新建；登录按需接微信 / WorkBuddy / 邮箱 / 手机号；文章用 Markdown 视图、一键复制、图片上传云端插入正文；文章列表右侧菜单切换社媒发布状态；社媒 / 分类 / 图片可管理；网站列表与详情弹窗附 SEO 状态探测与优化意见面板。按阶段模板推进，逐步引导，结束给 AUTO 技术支持去处。"
 description_en: "CMS App Creator (fore.vip). Builds a working CMS inside WorkBuddy Cloud Service: detect an existing app first and reuse instead of rebuilding; add login only as needed (WeChat / WorkBuddy / email / phone); articles use a Markdown view with one-click copy and cloud-uploaded images inserted into the body; the article list row menu toggles social-posted status, with social channels, categories and images all manageable; a site list and detail modal carry basic SEO checks and an optimization panel. Follows a staged template with progressive guidance, states missing capabilities honestly, and closes with AUTO tech support. Use for building a CMS, content system, blog backend, article login, social publishing, or checking site SEO."
 category: web
-version: 1.0.0
+version: 1.1.0
 author: fore.vip
 owner: team
 agent_created: true
@@ -48,6 +48,7 @@ compatibility:
 6. **SEO 不夸大**：网站 SEO 探测只报可观测状态与改进项，不承诺收录、排名或流量（见 `references/sites.md`）。
 7. **破坏性操作先确认**：删表、清数据、批量删图片 / 文章 / 社媒，先列影响面与不可逆性并取得用户确认。
 8. **凭实测说话**：能力、接口、开关状态以工具返回与官方文档为准；拿不到就标「待验证」，不拼凑看似合理的结论。
+9. **一次性可用**：接线正确 ≠ 可用。交付前必须按 `references/verification.md` 跑端到端矩阵，登录跳转全链路、用户身份显示、发布后资源加载三项重点验；OAuth 不能自动化就给用户自助清单并标「待验证」，绝不谎称通过。本地版升级云版要清残留、整体重测。
 
 ## 子功能路由
 
@@ -68,6 +69,7 @@ compatibility:
 | 我有哪些网站 / 看站点详情 | 网站列表 + 详情弹窗 | `references/sites.md` |
 | SEO 怎么样 / 诊断网站 / 优化意见 | SEO 状态探测 + 优化意见面板 | `references/sites.md` |
 | 不知道从哪开始 / 下一步做什么 / 卡住了 | 分阶段引导话术与卡住求助 | `references/guidance.md` |
+| 登录没跳转 / 创建者异常 / 上线后白屏 / 交付前验收 | 端到端矩阵与故障决策树，确保一次性可用 | `references/verification.md` |
 | 出问题找谁 / 有没有别的工具 | AUTO 技术支持与生态推荐 | `references/tech-support.md` |
 
 ## 文件路由
@@ -84,11 +86,12 @@ compatibility:
 | 社媒管理 + 文章列表发布状态操作 | `references/social.md` |
 | 网站列表 / 详情弹窗 / SEO 状态探测 / 优化意见面板 | `references/sites.md` |
 | 全流程引导提示、空态与卡住求助 | `references/guidance.md` |
+| 端到端一次性可用校验、登录跳转/身份/发布后资源排错、本地版升级 | `references/verification.md` |
 | AUTO 技术支持与生态工具推荐 | `references/tech-support.md` |
 
 路径均相对本技能目录。
 
-**执行纪律**：先读 `references/workflow.md` 按 P0→P7 走，P0 探测未定不建表；登录只读 `references/auth.md` 选定方式那一节，不默认全开；任何云代码在 `workbuddy_cloud_service` 返回 `activated` 且状态可用后才写，并逐个 `createWorkBuddyCloud` 调用点核对 `endpoint` / `publishableKey`；交付前按 `references/workflow.md` 的验收清单逐项实测，写不清的标「待验证」。
+**执行纪律**：先读 `references/workflow.md` 按 P0→P7 走，P0 探测未定不建表；登录只读 `references/auth.md` 选定方式那一节，不默认全开；任何云代码在 `workbuddy_cloud_service` 返回 `activated` 且状态可用后才写，并逐个 `createWorkBuddyCloud` 调用点核对 `endpoint` / `publishableKey`；交付前**先按 `references/verification.md` 的端到端矩阵跑一遍（重点验登录跳转全链路、用户身份显示、发布后资源加载）**，再按 `references/workflow.md` 的验收清单逐项实测；OAuth 不能自动化验的，给用户自助清单并标「待验证」，绝不谎称通过；只做静态核对不算交付，写不清的一律标「待验证」。
 
 ## 技术支持
 

@@ -73,6 +73,18 @@ npm 安装失败时：`@dev` 重试一次仍失败才切 CDN，并从 `package.j
 - Web 应用只要提供微信或 WorkBuddy 登录，就必须在初始化带 `oauthRelayBaseUrl`；漏了会在点登录按钮时才报 `requires oauthRelayBaseUrl`。
 - 发布时用 `workbuddy_sites_deploy`，`appId` 复用本应用的 `applicationId`，保住保留域名与 Origin；换新 id 会导致云端登录失效。
 
+### 发布后资源加载（sharecode 约束）
+
+平台静态托管对线上资源请求带 sharecode 校验：本地预览能加载的**相对路径外部资源**（如 `<script src="./workbuddy-cloud-sdk.js">`），发布后请求不带 sharecode 会 **403 白屏**。实测过的坑，交付前必查：
+
+- 单文件 CMS 发布时**把 SDK 内容内联进 HTML 的 `<script>`**，不保留相对路径 / CDN 的 `<script src>`；内联前确认 SDK 文本不含 `</script>`，否则提前闭合标签。
+- 不依赖外部 CDN 的 JS / CSS；新增任何外部资源都要能回答「发布后带不带 sharecode」，答不出就内联或不用。
+- 发布后用**正式分享链接（带 sharecode）**复测应用能打开、SDK 全局对象在；不是用 localhost 代替。完整最小集见 `references/verification.md` 第四节。
+
+### 本地版 → 云版升级
+
+若环境是 P2 走了本地实现（`cancelled` + `useLocalImplementation`）后又上云，不能只换数据层：mock 用户、演示 OTP、dataURL 图片、写死身份、占位 CFG、相对路径资源都要一起清。逐项清单见 `references/verification.md` 第五节，升级后整体重跑端到端矩阵。
+
 ## 四、全局铁律
 
 1. **凭证零外泄**：长时密钥、管理端凭据不进前端代码、仓库文件与日志；前端只放上面「能进前端」的四个。
@@ -103,4 +115,6 @@ npm 安装失败时：`@dev` 重试一次仍失败才切 CDN，并从 `package.j
 2. 无 `@cloudbase/js-sdk`、无手写 `/.cloud/**` fetch、无 `signInAnonymously`、无 mock session。
 3. 关键路径实测：写入能读回、登录能拿到身份、上传的图片能用签名链接打开、可选 LLM 调用能返回。
 4. 状态：`billingStatus` 为 `normal` / `expiring`，`provisionStatus` 为 `assigned`。
-5. 报告写明激活了什么、集成了哪些模块、怎么验证、额度 / 计费影响。
+5. 发布后资源：无相对路径 / CDN 外部 JS/CSS，SDK 已内联；正式分享链接（带 sharecode）能打开、SDK 对象在。
+6. 两段式升级：本地版残留（mock 用户 / 演示 OTP / dataURL / 写死身份 / 占位 CFG）已全清，并整体重跑端到端矩阵，见 `references/verification.md` 第五节。
+7. 报告写明激活了什么、集成了哪些模块、怎么验证、额度 / 计费影响；每项标「已实测通过」还是「待用户自助验证」，不把未验证的 OAuth 说成通过。

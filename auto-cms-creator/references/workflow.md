@@ -64,10 +64,13 @@ P0 探测 ─→ P1 需求收敛 ─→ P2 激活云服务 ─→ P3 建表与 R
 
 | 返回 | 动作 |
 |---|---|
+| `cancelled: true` 且带 `useLocalImplementation: true` | 用户取消确认框、授权本地实现：直接走本地版，不再询问，全程标注「本地版、数据存浏览器、非云端」。登录是演示 OTP、微信/WorkBuddy 标注不可用——这是本地版的正常形态，**不是最终交付**。若用户随后说「发布 / 上云 / 用云服务」，走下面的升级路径 |
 | `cloud_service_unavailable` 且带 `useLocalImplementation: true` | 按 skill 规则直接走本地实现，不再询问，也不把本地写入说成已存云端 |
 | `cloud_service_unavailable` 无该标记 | 原样转述 `userMessage`，停止，不重试、不换工具名绕过 |
 | `declinedByUser: true` | 用户拒绝，正常收尾，不反复追问 |
 | 其他错误 | 记录原文，按 guidance 的求助路径处理 |
+
+**本地版 → 云版升级路径**（用户后续要求上云时）：重新 `inspect` → `activate`（create 或复用 applicationId）→ 拿真实 publicConfig → 建表配 RLS → 把本地版整体改造成云版（数据层、登录、图片、身份、CFG、资源全换）→ 按 `references/verification.md` 第五节逐项清残留 → 发布（复用 applicationId）→ 按第七节重跑端到端矩阵。只换数据层、不清 mock 用户 / 演示 OTP / 写死身份，就会造出「云版壳 + 本地版逻辑」的坏应用——这正是「能创建却不能一次性用」的高发场景。
 
 ## P3 · 建表与权限（按 schema.md）
 
@@ -112,12 +115,16 @@ Provider 开关在 WorkBuddy 管理端，SDK 不提供开关能力；关着就�
 
 ## P7 · 验收与交付
 
-逐项实测，写入验收报告：
+**验收分两层，两层都过才算交付**：现有各项核验「接线对不对」（静态核对），`references/verification.md` 的矩阵核验「用户能不能真用一遍」（动态实测）。只做静态核对就说「可用」视为未完成。
+
+先按 `references/verification.md` 第一节的端到端矩阵逐行跑，再逐项核对下表，写入验收报告：
 
 | 项 | 通过标准 | 依据 |
 |---|---|---|
 | 云服务 | 状态正常、publicConfig 齐全、每个 `createWorkBuddyCloud` 调用点都带 `endpoint` + `publishableKey`（Web 再带 `oauthRelayBaseUrl`） | `references/cloud-service.md` |
-| 登录 | 每种已选方式都能拿到 session；未选方式不出现在 UI | `references/auth.md` |
+| 登录跳转全链路 | 发起→跳转→回调分派→清 URL→进应用→身份显示逐环核对；OAuth 需在发布域名用真实账号验，不能自动化就把自助清单交给用户并标「待验证」 | `references/auth.md` + `references/verification.md` 第二节 |
+| 用户身份 / 创建者 | 身份从 `session.user` 取、兜底不冒充真实身份、无 anon / demo 残留、未手传 owner_id | `references/verification.md` 第三节 |
+| 发布后资源 | 无相对路径 / CDN 外部 JS/CSS、SDK 已内联、正式分享链接（带 sharecode）能打开 | `references/cloud-service.md` + `references/verification.md` 第四节 |
 | 数据隔离 | 两个账号互相读不到对方数据；写操作带身份约束 | `references/schema.md` |
 | 文章 | Markdown 预览正常、一键复制得到纯 Markdown、插图链接可访问 | `references/articles.md` |
 | 三类管理 | 分类 / 社媒 / 图片增删改可用；发布状态在列表右侧菜单可切换并回读一致 | 对应文件 |
@@ -125,7 +132,7 @@ Provider 开关在 WorkBuddy 管理端，SDK 不提供开关能力；关着就�
 | 失败路径 | 未登录、断网、权限不足、额度用尽都有明确提示，无静默失败 | 各文件 |
 | 技术支持 | 交付说明中含 AUTO 技术支持去处与反馈入口 | `references/tech-support.md` |
 
-报告写明：激活了什么、集成了哪些模块、怎么验证、有哪些额度 / 计费影响。交付应用时按 `cloud-service` skill 的交付规范只提交应用卡对应的标记文件，不把源码逐页铺成文件列表。
+报告写明：激活了什么、集成了哪些模块、怎么验证、有哪些额度 / 计费影响；**每一项标「已实测通过」还是「待用户自助验证」**，并把需用户配合的步骤（尤其 OAuth 真实登录）单独列出。交付应用时按 `cloud-service` skill 的交付规范只提交应用卡对应的标记文件，不把源码逐页铺成文件列表。
 
 ## 红线
 
@@ -134,3 +141,8 @@ Provider 开关在 WorkBuddy 管理端，SDK 不提供开关能力；关着就�
 - 登录未选却全开、或用匿名登录顶替 → 停。
 - 图片存本地路径冒充云端、SEO 承诺收录排名 → 停。
 - 破坏性操作未列影响面与取得确认 → 停。
+- 只做静态核对、未跑 `references/verification.md` 端到端矩阵就说「可用」→ 停，标「待验证」。
+- OAuth 未在发布域名用真实账号验过却写「登录已通过」→ 停，给自助清单、如实标注（平台边界）。
+- 身份显示出现 anon / 写死创建者 / 前端手传 owner_id → 停，按 verification.md 第三节修。
+- 发布后有相对路径 / CDN 外部资源、SDK 未内联 → 停，按 verification.md 第四节修。
+- 两段式升级只换数据层、没清本地版残留就交付 → 停，按 verification.md 第五节整体重跑。

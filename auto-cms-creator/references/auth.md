@@ -34,12 +34,18 @@ const cloud = WorkBuddyCloud.createWorkBuddyCloud({
 登录按钮（返回 URL，不自动跳转）：
 
 ```js
+const back = new URL(location.href)
+back.pathname = '/'                 // 站点根，不要 /auth/callback 之类子路径
+for (const k of ['code','state','provider']) back.searchParams.delete(k)
+// 保留 sharecode / from 等业务 query：Relay 回跳会把 code/state/provider 追加到其后，
+// 丢 sharecode 会导致用户授权后落地到被平台拒绝的地址。微信与 WorkBuddy 写法必须一致。
 const { data, error } = await cloud.auth.signInWithOAuth({
   provider: 'wechat',
-  redirectTo: location.origin,   // 站点根，不要 /auth/callback 之类子路径
+  redirectTo: back.toString(),
 })
 if (error) showLoginError(error.message)
-else location.assign(data.url)
+else if (data && data.url) location.assign(data.url)   // 同标签页
+else showLoginError('授权服务未返回跳转地址')
 ```
 
 应用入口在路由守卫**之前**分派回调。同一个页面若同时开了微信和 WorkBuddy，必须按 `provider` 参数二选一调用，不能无条件都调（微信处理器遇到 WorkBuddy 回调会报错）：
@@ -69,8 +75,8 @@ await restoreAuth()
 ```
 
 要点：
-- `redirectTo` 必须是**已发布 HTTPS 域名的根路径**。子路径因静态托管无 history fallback 会 404 丢 code；`localhost` / 预览域名被 Relay 拒绝，发布前无法真实验证，属平台边界，如实说明而非造 mock。
-- 同标签页跳转（不要 `window.open` / `_blank`）。回调成功后清 URL 中的 `code` / `state`，否则刷新会重放一次性 code 造成「已登录却报登录失败」。
+- `redirectTo` 的 **pathname 必须是根 `/`**（子路径因静态托管无 history fallback 会 404 丢 code），但**要保留 `sharecode` / `from` 等业务 query**——Relay 回跳把 code/state/provider 追加到已有 query 之后，丢了 sharecode 用户授权后落到被拒绝的地址。`localhost` / 预览域名被 Relay 拒绝，发布前无法真实验证，属平台边界，如实说明而非造 mock。
+- 同标签页跳转（不要 `window.open` / `_blank` / iframe）。回调成功后**只清 `code` / `state` / `provider`，保留业务 query**（用 `history.replaceState`）；清掉一次性参数，否则刷新会重放 code 造成「已登录却报登录失败」。
 - 不要向用户索要微信 AppID / AppSecret，不放进代码；管理端 switch 由平台持有。
 - Web 端绝不出现 `wx.login` / `signInWithWechat`（那是小程序 runtime）。
 
@@ -176,13 +182,25 @@ if (error || !session) { showLoginView(); return }
 - 会话API：`getUser()` 做服务端校验时用、`refreshSession()` 强制刷新时用、`onAuthStateChange()` 监听登出、`signOut()` 退出并清空已加载数据。`getSession()` 会在临近过期时自动刷新。
 - 错误按 `error.kind` 分支：`unauthenticated` / `invalid_grant` 引导重新登录；`network` / `backend-unavailable` 保留当前会话。
 
-## 七、验收清单
+## 七、用户身份与创建者显示（防「创建者异常」）
+
+登录成功后显示的用户身份，是本地版改云版时最容易错位的地方。生成头像 / 昵称 / 作者 / 创建者 UI 前按本节走。完整校验见 `references/verification.md` 第三节。
+
+- 字段只从 `session.user` 取：昵称用 `session.user.name`，头像用 `session.user.avatarUrl`。不臆造 `user_metadata.name`、不从 email 猜昵称、不伪造头像地址。
+- 微信 / WorkBuddy OAuth 可能没有 name / email，属正常；缺省走**纯视觉占位**（首字或中性字），**不把 `anon` / `C` / `demo` / 「用户」当真实昵称写进 `owner_id`、作者字段或落库**。
+- 未登录不显示身份区，停在登录页；任何登录方式都用同一个渲染函数处理 `session.user`，不出现 `undefined` / `NaN` / anon。
+- 写库一律不传 `owner_id` / 作者字段，由服务端 `DEFAULT auth.uid()` 填；前端手传身份会造成「创建者异常」。
+- 若从本地版升级：写死的 demo uid / nickname / 演示 OTP 必须全部删除，不留残留。
+
+## 八、验收清单
 
 - [ ] 登录方式与用户点选 / 默认规则一致，未选方式不出现在 UI。
 - [ ] 邮箱 / 手机号 OTP-only 无密码字段与密码 API，每次只传 `email` 或 `phone` 之一。
 - [ ] 两组 handler：「获取验证码」只发码、「登录」只验证，提交不发新码；错误码重试复用 challenge。
 - [ ] 大陆手机号 10 位点击发码被拦、显示提示、不发请求；11 位以 1 开头发一次。
-- [ ] 微信 / WorkBuddy：`redirectTo` 为发布域名根路径，入口按 `provider` 分派且只调一个 handler，成功清 URL，同标签页跳转。
+- [ ] 微信 / WorkBuddy：`redirectTo` pathname 为根 `/` 且保留 sharecode，两种写法一致；入口按 `provider` 分派只调一个 handler；只清 code/state/provider；`data.url` 为空有报错；同标签页跳转。
+- [ ] 登录跳转全链路逐环核对通过（发起→跳转→回调分派→清 URL→进应用→身份显示），见 `references/verification.md` 第二节。
+- [ ] 身份显示从 `session.user` 取、兜底不冒充真实身份、无 anon / demo 残留，见 `references/verification.md` 第三节。
 - [ ] 受保护数据前都有 `getSession()` 闸门；无匿名登录、无 mock session、无 localStorage 假用户。
 - [ ] 无 `@cloudbase/js-sdk`、无手写 `fetch('/.cloud/auth/**')`。
-- [ ] 真实登录在发布域名上验证通过；localhost 未验证的如实标注（平台边界）。
+- [ ] 真实登录在发布域名上验证通过；OAuth 不能自动化验证时，已把用户自助清单交给用户、并标「待验证」（平台边界），未谎称通过。

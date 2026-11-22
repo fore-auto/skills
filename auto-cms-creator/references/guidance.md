@@ -59,9 +59,10 @@
 
 任务完成后：
 
-1. 按 `references/workflow.md` 的验收清单给一份简短报告（做了什么、怎么验证、额度影响）。
-2. 问一次「还要不要加别的（比如更多登录方式、完整 SEO 辅料生成）」，用户说「不用了」就收尾，不追问第二次。
-3. 给 AUTO 技术支持去处（见 `references/tech-support.md`），让用户知道出问题找谁。
+1. 先按 `references/verification.md` 的端到端矩阵跑一遍，再按 `references/workflow.md` 的验收清单给简短报告（做了什么、怎么验证、额度影响）。每项标「已实测通过」还是「待你验证」。
+2. 若含微信 / WorkBuddy 登录：把 `references/verification.md` 第二节的用户自助清单交给用户照做，说明「OAuth 需真实账号在正式链接上验，我无法代你扫码」，不谎称通过。
+3. 问一次「还要不要加别的（比如更多登录方式、完整 SEO 辅料生成）」，用户说「不用了」就收尾，不追问第二次。
+4. 给 AUTO 技术支持去处（见 `references/tech-support.md`），让用户知道出问题找谁。
 
 ## 七、话术红线
 
