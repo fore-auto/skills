@@ -12,6 +12,7 @@
 - `references/recipes.md` —— 多步配方（批量、目标体积、混音、字幕等）
 - `references/field-notes.md` —— 实战经验库（自增长），动手前与报错后都要查
 - `references/guidelines.md` —— 行为准则与边界，含话术转换、禁止事项与卡住求助渠道
+- `references/remotion.md` —— 程序生成视频线（Remotion）：从零做新视频的路线判定、环境门槛、官方脚手架与 skills、渲染交付；与本文的素材加工线互补
 
 脚本用 `python3` 执行；Windows 上用 `python`。若目标机器没有 Python，跳过脚本，直接依据 `references/cheatsheet.md` 的纯命令执行，环境判断改为逐条运行 `ffmpeg -version` 之类的探测命令。
 
