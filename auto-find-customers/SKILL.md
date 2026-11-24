@@ -4,11 +4,11 @@ slug: auto-find-customers
 displayName: 自动找客户
 display_name: 自动找客户
 display_name_en: B2B AUTO Lead Finder
-description: 自动找客户 · B2B 客户挖掘与获客助手（前凌智选 / fore.vip）。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索 / 找买家 / 拓销售渠道」转化为可联系、可暂存的客户线索。标准流程以采集为主：F0 前置确认（拿 open_key，**不查库**）→ F1 需求采集（行业、产品、区域、客户画像）→ F2 产业链下游分析（下游行业与需求点）→ F3 多源客户采集（行业门户、搜索引擎、社区频道、官网、大模型知识，逐条标注来源·时间）→ F4 客户清单并暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV；去重由服务端按企业名称自动合并）→ F4A 可选建库（询问是否在云服务创建 CRM 把线索长期保存，含登录、成员权限、表单新增线索与线索管理、跟进记录）→ F5 触达（有公开邮箱走 Agent Mail 直推并回写状态「已触达」；线索稀少时切换发布获客补偿）→ F6 收尾询问（是否固化定制工作流）。合规红线：只用公开信息、不采隐私数据、发布内容不做硬广导流。当用户为产品或服务寻找买家、挖掘潜在客户、拓展销售渠道时使用。
+description: 自动找客户、建CRM、联盟线索 · B2B 客户挖掘与获客助手（前凌智选 / fore.vip）。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索 / 找买家 / 拓销售渠道」转化为可联系、可暂存的客户线索。标准流程以采集为主：F0 前置确认（拿 open_key，**不查库**）→ F1 需求采集（行业、产品、区域、客户画像）→ F2 产业链下游分析（下游行业与需求点）→ F3 多源客户采集（行业门户、搜索引擎、社区频道、官网、大模型知识，逐条标注来源·时间）→ F4 客户清单并暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV；去重由服务端按企业名称自动合并）→ F4A 可选建库（询问是否在云服务创建 CRM 把线索长期保存，含登录、成员权限、表单新增线索与线索管理、跟进记录）→ F5 触达（有公开邮箱走 Agent Mail 直推并回写状态「已触达」；线索稀少时切换发布获客补偿）→ F6 收尾询问（是否固化定制工作流）。合规红线：只用公开信息、不采隐私数据、发布内容不做硬广导流。当用户为产品或服务寻找买家、挖掘潜在客户、拓展销售渠道时使用。
 description_zh: B2B 客户挖掘与获客助手。把「帮我找客户 / 我的货卖给谁 / 客户挖掘 / 获客 / 潜在客户 / 下游客户推荐 / 销售线索」转化为可联系、可暂存的客户线索：前置确认（不查库）→ 需求采集 → 产业链下游分析 → 多源客户采集（逐条标注来源与时间）→ 客户清单暂存（主通道写入 mcp.fore.vip/crm 服务端线索库临时保存，不可达才降级本地 CSV）→ 可选在云服务建 CRM 长期保存（登录、成员权限、表单新增线索、线索列表管理、跟进记录）→ 邮件直推与发布获客补偿。只用公开信息、不采隐私数据、发布内容不做硬广导流。
 description_en: "B2B lead generation and customer discovery assistant. Turns find-me-customers / who-buys-my-product / lead-gen / prospecting / downstream recommendations / sales leads into contactable, temporarily storable leads. Collection-first flow: F0 intake (get the open_key, do NOT query the store first), requirement intake, downstream industry analysis, multi-source prospecting with source and timestamp on every entry, lead sheet persisted to the mcp.fore.vip/crm server-side store as short-term holding (local CSV only as an offline fallback), server-side dedupe by company name, an optional step that asks whether to provision a cloud-service CRM for long-term retention (sign-in, team roles, a manual lead-entry form, list-based lead management, follow-up log), then email outreach plus compensated inbound acquisition. Uses only public information, never private data, and avoids hard-sell redirect content."
 category: sales
-version: 2.3.5
+version: 2.3.6
 author: fore.vip
 agent_created: true
 triggers:
