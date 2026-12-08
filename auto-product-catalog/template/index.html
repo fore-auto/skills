@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="外贸、内贸人发布产品、分享产品的展示空间" />
+    <title>产品集 · 让好产品被看见</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e53e3e'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E4%BA%A7%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#/" aria-label="产品集首页">
+          <span class="brand-mark">产</span>
+          <span class="brand-text">产品集</span>
+          <span class="brand-sub">内外贸产品</span>
+        </a>
+        <nav class="nav" aria-label="主导航">
+          <a class="nav-link" data-nav="/" href="#/">搜索</a>
+          <a class="nav-link" data-nav="/publish" href="#/publish">发布</a>
+          <a class="nav-link" data-nav="/me" href="#/me">我的</a>
+        </nav>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="login-btn">登录 / 注册</button>
+          <button type="button" class="avatar-btn" id="avatar-btn" hidden aria-label="个人中心"></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="view" class="view" aria-live="polite"></main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>产品集 · 产品信息由发布者提供，交易请自行核实</span>
+        <span>发布 · 展示 · 分享</span>
+      </div>
+    </footer>
+
+    <div id="modal-root"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+    <script src="assets/vendor/workbuddy-cloud-sdk.js"></script>
+    <script src="assets/vendor/qrcode.js"></script>
+    <script src="assets/config.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/cloud.js"></script>
+    <script src="assets/views.js"></script>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

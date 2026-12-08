@@ -90,7 +90,18 @@
     "content-management",
     "cms-creator",
     "CMS 创建",
-    "CMS 内容系统"
+    "CMS 内容系统",
+    "product-catalog",
+    "catalog-site",
+    "product-showcase",
+    "supplier-directory",
+    "产品集",
+    "产品目录",
+    "产品展示",
+    "产品站",
+    "供应商目录",
+    "企业产品册",
+    "内外贸产品"
   ],
   "author": "fore.vip",
   "license": "MIT",
@@ -117,6 +128,7 @@
     "auto-mental-math/",
     "auto-academic-index/",
     "auto-cms-creator/",
+    "auto-product-catalog/",
     "bin/",
     "README.md",
     "README.en.md",
@@ -247,6 +259,14 @@
       "path": "auto-cms-creator/",
       "category": "web",
       "version": "1.0.1"
+    },
+    {
+      "name": "auto-product-catalog",
+      "displayName": "产品集",
+      "description": "用验证过的静态站模板搭产品目录站：卖家发布产品、买家浏览筛选，含详情页、收藏、询价、发布者分享页与二维码海报；数据库 / 登录 / 文件存储托管在 WorkBuddy Cloud，附批量灌入真实公司数据的字段规范与线上踩坑约束。",
+      "path": "auto-product-catalog/",
+      "category": "web",
+      "version": "1.0.0"
     }
   ]
 }
