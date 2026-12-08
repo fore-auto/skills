@@ -1,6 +1,6 @@
 ---
-name: auto-product-catalog
-slug: product-catalog
+name: auto-product-app
+slug: product-app
 displayName: 产品集
 display_name: 产品目录站创建
 display_name_en: Product Catalog Site

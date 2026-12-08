@@ -128,7 +128,7 @@
     "auto-mental-math/",
     "auto-academic-index/",
     "auto-cms-creator/",
-    "auto-product-catalog/",
+    "auto-product-app/",
     "bin/",
     "README.md",
     "README.en.md",
@@ -261,10 +261,10 @@
       "version": "1.0.1"
     },
     {
-      "name": "auto-product-catalog",
+      "name": "auto-product-app",
       "displayName": "产品集",
       "description": "用验证过的静态站模板搭产品目录站：卖家发布产品、买家浏览筛选，含详情页、收藏、询价、发布者分享页与二维码海报；数据库 / 登录 / 文件存储托管在 WorkBuddy Cloud，附批量灌入真实公司数据的字段规范与线上踩坑约束。",
-      "path": "auto-product-catalog/",
+      "path": "auto-product-app/",
       "category": "web",
       "version": "1.0.0"
     }
