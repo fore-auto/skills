@@ -35,6 +35,8 @@ CREATE TABLE products (
   tags TEXT[] NOT NULL DEFAULT '{}',
   images TEXT[] NOT NULL DEFAULT '{}',          -- 压缩后的 data URL，游客可见
   image_paths TEXT[] NOT NULL DEFAULT '{}',     -- 云端原图路径，仅登录用户可签名访问
+  has_image BOOLEAN GENERATED ALWAYS AS (coalesce(array_length(images,1),0) > 0) STORED,
+                                                -- 生成列：列表排序用「有图优先」，写入无需维护
   status TEXT NOT NULL DEFAULT 'published',     -- published / draft / off
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -61,6 +63,7 @@ CREATE TABLE favorites (
 
 CREATE INDEX products_owner_idx ON products(owner_id, created_at DESC);
 CREATE INDEX products_list_idx ON products(status, trade_type, category, created_at DESC);
+CREATE INDEX products_has_image_idx ON products(has_image DESC, created_at DESC) WHERE status = 'published';
 CREATE INDEX inquiries_product_idx ON inquiries(product_id, created_at DESC);
 CREATE INDEX inquiries_owner_idx ON inquiries(owner_id, created_at DESC);
 CREATE INDEX favorites_owner_idx ON favorites(owner_id);

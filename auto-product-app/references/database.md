@@ -7,7 +7,7 @@
 | 步 | mode | 内容 |
 |---|---|---|
 | 1 | migrate | 建 4 张表（`profiles` / `products` / `inquiries` / `favorites`） |
-| 2 | migrate | 建 5 个索引 |
+| 2 | migrate | 建 6 个索引 |
 | 3 | migrate | 每张表 `GRANT SELECT, INSERT, UPDATE, DELETE ... TO authenticated, anon` |
 | 4 | migrate | 每张表 `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` |
 | 5 | migrate | 逐条 `CREATE POLICY`（共 13 条） |
@@ -40,9 +40,12 @@ DDL 全文见 `template/schema.sql`（铺模板后位于项目的 `scripts/schem
 | tags | TEXT[] | 3–5 个关键词 |
 | images | TEXT[] | 压缩后 data URL，**游客可见** |
 | image_paths | TEXT[] | 云存储原图路径，仅登录用户可签名访问 |
+| has_image | BOOLEAN | **生成列**（`coalesce(array_length(images,1),0) > 0`），写入不维护，供列表排序 |
 | status | TEXT | `published` / `draft` / `off` |
 
 `images` 与 `image_paths` 分开存是有意的：data URL 直接进 `<img src>`，免签名即可展示；原图走存储桶，控权限。
+
+`has_image` 是生成列，专为「有图优先」排序存在：列表接口带 limit 无分页，前端只能在取回的那一页里重排，而库里常有几百条只有少部分有图 —— 客户端排会把有图的条目埋在深层取不到。排序放服务端，`ORDER BY has_image DESC, created_at DESC`，配套部分索引 `WHERE status = 'published'`。生成列不需要写入路径维护，`images` 一变它自己跟着变。
 
 ### inquiries — 询价
 

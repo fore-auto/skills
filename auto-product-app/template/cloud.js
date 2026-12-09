@@ -166,7 +166,12 @@ const Cloud = (() => {
         )
       }
     }
-    const rows = await run(query.order('created_at', { ascending: false }).limit(opts.limit || PAGE_SIZE))
+    const rows = await run(
+      query
+        .order('has_image', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(opts.limit || PAGE_SIZE),
+    )
     return rows || []
   }
 
@@ -184,6 +189,7 @@ const Cloud = (() => {
     const rows = await run(
       api().database.from('products').select('*')
         .eq('owner_id', uid).eq('status', 'published')
+        .order('has_image', { ascending: false })
         .order('created_at', { ascending: false }).limit(200),
     )
     return rows || []

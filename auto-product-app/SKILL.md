@@ -2,9 +2,9 @@
 name: auto-product-app
 slug: product-app
 displayName: 产品集
-display_name: 产品目录站创建
+display_name: 产品独立站
 display_name_en: Product Catalog Site
-description: "产品目录站创建器（fore.vip）。用经过线上验证的静态站模板，搭一个卖家发布、买家浏览的产品站：发布产品、关键词与类目筛选、详情页、收藏、询价、发布者的个人分享页与二维码海报；数据库、登录、文件存储全部托管在 WorkBuddy Cloud。附带批量灌入真实公司产品数据的做法与字段规范。当用户说「做一个产品集 / 产品发布分享站 / 公司产品展示站 / 供应商黄页 / 内外贸产品站 / 企业产品册」时使用。"
+description: "产品独立站创建器（fore.vip）。用经过线上验证的静态站模板，搭一个卖家发布、买家浏览的产品站：发布产品、关键词与类目筛选、详情页、收藏、询价、发布者的个人分享页与二维码海报；数据库、登录、文件存储全部托管在 WorkBuddy Cloud。附带批量灌入真实公司产品数据的做法与字段规范。当用户说「做一个产品集 / 产品发布分享站 / 公司产品展示站 / 供应商黄页 / 内外贸产品站 / 企业产品册」时使用。"
 description_zh: "用验证过的静态站模板搭产品目录站：发布产品、关键词与类目筛选、详情页、收藏、询价、发布者分享页与二维码海报；数据库 / 登录 / 文件存储托管在 WorkBuddy Cloud；附批量灌入真实公司数据的字段规范。含分享码位置、RLS 双闸门、图片双存等线上踩坑约束。"
 description_en: "Product Catalog Site builder (fore.vip). Ships a proven static-site template for a seller-publishes, buyer-browses catalog: product publishing, keyword and category filters, detail pages, favorites, inquiries, a per-seller share page with a QR poster, with database, login and file storage hosted on WorkBuddy Cloud. Also covers bulk-seeding real company product data with field rules. Use for a product collection site, product showcase, supplier directory, import-export catalog or company product brochure."
 category: web
@@ -47,6 +47,7 @@ compatibility:
 6. **图片配不准就留白**：公司官网图、类目轮转图都会张冠李戴，比空着更伤信任。列表形态 + 类目色块占位是安全默认。
 7. **数据只说公开事实**：公司信息取公开可查的工商事实，价格与规格标为参考值并附免责行，联系方式不编造。
 8. **缺能力如实说**：模板做不到的（强 SEO 预渲染、实时聊天、在线支付）当场说明并给替代路线，不硬套。
+9. **排序放服务端，不在前端重排**：列表有 limit 无分页，前端只能排已取回的那一页。「有图优先」用生成列 `has_image` + `order('has_image', {ascending:false})`，否则有图的条目会被埋在取不到的深层。
 
 ## 阶段路由
 
