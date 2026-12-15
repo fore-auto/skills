@@ -101,7 +101,15 @@
     "产品站",
     "供应商目录",
     "企业产品册",
-    "内外贸产品"
+    "内外贸产品",
+    "calendar",
+    "calendar-app",
+    "todo-calendar",
+    "schedule-manager",
+    "星野日历",
+    "日历应用",
+    "日程管理",
+    "桌面宠物日历"
   ],
   "author": "fore.vip",
   "license": "MIT",
@@ -129,6 +137,7 @@
     "auto-academic-index/",
     "auto-cms-creator/",
     "auto-product-app/",
+    "auto-calendar/",
     "bin/",
     "README.md",
     "README.en.md",
@@ -265,6 +274,14 @@
       "displayName": "产品集",
       "description": "用验证过的静态站模板搭产品目录站：卖家发布产品、买家浏览筛选，含详情页、收藏、询价、发布者分享页与二维码海报；数据库 / 登录 / 文件存储托管在 WorkBuddy Cloud，附批量灌入真实公司数据的字段规范与线上踩坑约束。",
       "path": "auto-product-app/",
+      "category": "web",
+      "version": "1.0.0"
+    },
+    {
+      "name": "auto-calendar",
+      "displayName": "星野日历",
+      "description": "在 WorkBuddy Cloud 搭一个带 TODO 的日历：年/月简/月详细三视图、点日期弹 TODO（内容+优先级）、玻璃拟态 HERO 背景与可拖拽桌面宠物；再挂每天定时行程助手，重要事项自主创建一次性提前提醒并回写状态。",
+      "path": "auto-calendar/",
       "category": "web",
       "version": "1.0.0"
     }
