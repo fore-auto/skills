@@ -21,9 +21,10 @@
   }
 
   const HERO_PRESETS = {
-    default: "url('hero.webp')",
-    dawn: "linear-gradient(120deg,#2a1e3f 0%,#7b4b6e 38%,#e88a6a 72%,#ffd3a0 100%)",
-    aurora: "linear-gradient(120deg,#0a2342 0%,#125d6e 40%,#2e8b7a 65%,#7fd6a0 100%)",
+    default: '',
+    dawn: 'linear-gradient(135deg,#fdf0e4 0%,#f8d6bd 48%,#f0b08a 100%)',
+    mist: 'linear-gradient(135deg,#eef3ec 0%,#d9e6db 50%,#bcd4c7 100%)',
+    dusk: 'linear-gradient(135deg,#f5e9ec 0%,#e5d1da 50%,#cbb3c8 100%)',
   }
 
   /* ---------- 工具 ---------- */
@@ -103,13 +104,27 @@
     } catch (error) { /* 设置读取失败用默认值 */ }
   }
 
+  function applyHeroBackground(url) {
+    const hero = $('#hero')
+    const bg = $('#hero-bg')
+    const value = url || ''
+    const isPreset = Object.prototype.hasOwnProperty.call(HERO_PRESETS, value) && value !== 'default'
+    if (!value || value === 'default') {
+      bg.style.backgroundImage = ''
+      hero.classList.remove('has-bg', 'has-image')
+    } else if (isPreset) {
+      bg.style.backgroundImage = HERO_PRESETS[value]
+      hero.classList.add('has-bg')
+      hero.classList.remove('has-image')
+    } else {
+      bg.style.backgroundImage = "url('" + value.replace(/['"]/g, '') + "')"
+      hero.classList.add('has-bg', 'has-image')
+    }
+  }
+
   function applySettings() {
     // HERO 背景
-    const bg = $('#hero-bg')
-    const url = state.settings.hero_image_url || ''
-    if (!url || url === 'default') bg.style.backgroundImage = HERO_PRESETS.default
-    else if (HERO_PRESETS[url]) bg.style.backgroundImage = HERO_PRESETS[url]
-    else bg.style.backgroundImage = "url('" + url.replace(/['"]/g, '') + "')"
+    applyHeroBackground(state.settings.hero_image_url || '')
     // 宠物
     $('#pet').hidden = state.settings.pet_enabled === false
     // 视图
@@ -119,7 +134,7 @@
 
   function syncSettingInputs() {
     const url = state.settings.hero_image_url || 'default'
-    const preset = ['default', 'dawn', 'aurora'].indexOf(url) >= 0 ? url : 'custom'
+    const preset = ['default', 'dawn', 'mist', 'dusk'].indexOf(url) >= 0 ? url : 'custom'
     $$('.preset').forEach((b) => b.classList.toggle('is-active', b.dataset.hero === preset))
     $('#hero-url').value = preset === 'custom' ? url : ''
     $('#setting-view').value = state.view
@@ -462,8 +477,10 @@
         const c = document.createElement('canvas')
         c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale)
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-        $('#hero-url').value = c.toDataURL('image/jpeg', 0.78)
+        const dataUrl = c.toDataURL('image/jpeg', 0.78)
+        $('#hero-url').value = dataUrl
         $$('.preset').forEach((b) => b.classList.remove('is-active'))
+        applyHeroBackground(dataUrl)
         toast('图片已就绪，点「保存设置」生效')
       }
       img.src = ev.target.result
@@ -545,7 +562,7 @@
       $$('.preset').forEach((x) => x.classList.remove('is-active'))
       b.classList.add('is-active')
       $('#hero-url').value = ''
-      $('#hero-bg').style.backgroundImage = HERO_PRESETS[b.dataset.hero]
+      applyHeroBackground(b.dataset.hero)
     }))
 
     $('#login-btn').addEventListener('click', () => { $('#login-modal').hidden = false })

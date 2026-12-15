@@ -3,9 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f2ec" />
     <meta name="description" content="星野日历 · 把每一天安排得恰到好处" />
     <title>星野日历 · Stellar</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a2447'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23ffd97d' font-family='sans-serif'%3E%E6%98%9F%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e53e3e'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23fffdf8' font-family='sans-serif'%3E%E6%98%9F%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="assets/styles.css" />
   </head>
   <body>
@@ -13,51 +14,68 @@
     <header class="hero" id="hero">
       <div class="hero-bg" id="hero-bg"></div>
       <div class="hero-veil"></div>
+      <svg class="hero-art" viewBox="0 0 760 320" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="hlSun" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f9cfa8" />
+            <stop offset="100%" stop-color="#e9705a" />
+          </linearGradient>
+          <linearGradient id="hlHillA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e9dfcf" />
+            <stop offset="100%" stop-color="#f3ede3" />
+          </linearGradient>
+          <linearGradient id="hlHillB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#d8ccb9" />
+            <stop offset="100%" stop-color="#ece4d7" />
+          </linearGradient>
+        </defs>
+        <circle cx="556" cy="118" r="82" fill="url(#hlSun)" opacity="0.86" />
+        <circle cx="556" cy="118" r="112" fill="none" stroke="#e9705a" stroke-opacity="0.16" stroke-width="1" />
+        <circle cx="556" cy="118" r="148" fill="none" stroke="#e9705a" stroke-opacity="0.08" stroke-width="1" />
+        <path d="M0 268 C120 226 226 240 330 262 C430 283 520 232 620 218 C680 210 730 220 760 232 L760 320 L0 320 Z" fill="url(#hlHillA)" opacity="0.85" />
+        <path d="M240 292 C350 252 448 272 540 290 C626 306 704 276 760 268 L760 320 L240 320 Z" fill="url(#hlHillB)" opacity="0.72" />
+        <path d="M430 150 q7 -7 14 0 M452 158 q5 -5 10 0 M474 148 q6 -6 12 0" fill="none" stroke="#b9ab97" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
+        <path d="M0 84 H196 M0 102 H132 M0 120 H84" stroke="#d9cdbb" stroke-width="1" opacity="0.55" />
+      </svg>
       <div class="hero-inner">
-        <div class="brand">
-          <span class="brand-mark">✦</span>
-          <span class="brand-name">星野日历</span>
-          <span class="brand-sub">STELLAR · 每日行程</span>
+        <div class="hero-top">
+          <div class="brand">
+            <span class="brand-mark">星</span>
+            <span class="brand-name">星野日历</span>
+            <span class="brand-sub">STELLAR · 每日行程</span>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="icon-btn" id="settings-btn" aria-label="设置" title="设置">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.36.37.7.6 1 .3.26.68.4 1.1.4H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button type="button" class="btn btn--glass" id="login-btn">登录 / 注册</button>
+            <button type="button" class="avatar-btn" id="avatar-btn" hidden aria-label="个人中心"></button>
+          </div>
         </div>
         <div class="hero-title">
           <div class="hero-date" id="hero-date">—</div>
           <div class="hero-greeting" id="hero-greeting">把每一天，安排得恰到好处</div>
           <div class="hero-almanac" id="hero-almanac" hidden></div>
         </div>
-        <div class="hero-actions">
-          <button type="button" class="icon-btn" id="settings-btn" aria-label="设置" title="设置">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.36.37.7.6 1 .3.26.68.4 1.1.4H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
-          </button>
-          <button type="button" class="btn btn--glass" id="login-btn">登录 / 注册</button>
-          <button type="button" class="avatar-btn" id="avatar-btn" hidden aria-label="个人中心"></button>
-        </div>
       </div>
       <!-- 桌面宠物 -->
       <div class="pet" id="pet" role="button" tabindex="0" aria-label="桌面小宠物" title="点我互动，拖动我换位置">
         <svg viewBox="0 0 120 120" width="100%" height="100%">
-          <defs>
-            <radialGradient id="petGlow" cx="50%" cy="45%" r="55%">
-              <stop offset="0%" stop-color="#fff3c9"/>
-              <stop offset="60%" stop-color="#ffd97d"/>
-              <stop offset="100%" stop-color="#f5a35c"/>
-            </radialGradient>
-            <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="4" result="b"/>
-              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          <ellipse cx="60" cy="103" rx="30" ry="6" fill="#0a1230" opacity="0.35"/>
-          <g filter="url(#softGlow)">
-            <path d="M28 52 L24 24 L46 40 Z" fill="url(#petGlow)"/>
-            <path d="M92 52 L96 24 L74 40 Z" fill="url(#petGlow)"/>
-            <ellipse cx="60" cy="66" rx="36" ry="34" fill="url(#petGlow)"/>
-          </g>
+          <ellipse cx="60" cy="109" rx="30" ry="4.5" fill="#1f1d1a" opacity="0.09"/>
+          <path d="M88 94 Q107 88 103 68" stroke="#2a2622" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M37 48 L32 22 L55 37 Z" fill="#fffdf8" stroke="#2a2622" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M83 48 L88 22 L65 37 Z" fill="#fffdf8" stroke="#2a2622" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M39 41 L37 29 L48 36 Z" fill="#f6c6b4"/>
+          <path d="M81 41 L83 29 L72 36 Z" fill="#f6c6b4"/>
+          <path d="M60 31 C80 31 93 47 93 67 C93 88 79 101 60 101 C41 101 27 88 27 67 C27 47 40 31 60 31 Z" fill="#fffdf8" stroke="#2a2622" stroke-width="2.4"/>
+          <path d="M43 87 Q60 95 77 87" stroke="#e53e3e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="95" r="4.4" fill="#f0b64a" stroke="#2a2622" stroke-width="1.6"/>
           <g class="pet-face">
-            <ellipse class="pet-eye" cx="47" cy="62" rx="4.2" ry="5.4" fill="#3a2a1a"/>
-            <ellipse class="pet-eye" cx="73" cy="62" rx="4.2" ry="5.4" fill="#3a2a1a"/>
-            <path d="M54 76 Q60 82 66 76" stroke="#8a5a2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-            <ellipse cx="38" cy="73" rx="6" ry="3.5" fill="#ff9eb5" opacity="0.55"/>
-            <ellipse cx="82" cy="73" rx="6" ry="3.5" fill="#ff9eb5" opacity="0.55"/>
+            <ellipse class="pet-eye" cx="48" cy="65" rx="3.4" ry="4.2" fill="#2a2622"/>
+            <ellipse class="pet-eye" cx="72" cy="65" rx="3.4" ry="4.2" fill="#2a2622"/>
+            <path d="M55 75 Q60 80 65 75" stroke="#2a2622" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="39" cy="74" rx="5" ry="3" fill="#f3a99a" opacity="0.7"/>
+            <ellipse cx="81" cy="74" rx="5" ry="3" fill="#f3a99a" opacity="0.7"/>
           </g>
         </svg>
         <div class="pet-bubble" id="pet-bubble" hidden></div>
@@ -135,9 +153,10 @@
         <div class="setting-row">
           <label>HERO 背景</label>
           <div class="hero-presets">
-            <button type="button" class="preset is-active" data-hero="default" title="星野夜空">星野</button>
-            <button type="button" class="preset" data-hero="dawn" title="晨曦">晨曦</button>
-            <button type="button" class="preset" data-hero="aurora" title="极光">极光</button>
+            <button type="button" class="preset is-active" data-hero="default" title="纸感留白">默认</button>
+            <button type="button" class="preset" data-hero="dawn" title="晨光">晨光</button>
+            <button type="button" class="preset" data-hero="mist" title="青岚">青岚</button>
+            <button type="button" class="preset" data-hero="dusk" title="暮云">暮云</button>
           </div>
           <div class="setting-url">
             <input type="text" id="hero-url" placeholder="或粘贴图片地址 / 上传图片" />
@@ -160,7 +179,7 @@
             <label class="switch"><input type="checkbox" id="setting-pet" checked /><span></span> 显示</label>
           </div>
         </div>
-        <div class="setting-row setting-row--inline">
+        <div class="setting-row setting-row--inline setting-actions">
           <button type="button" class="btn btn--primary" id="settings-save">保存设置</button>
           <button type="button" class="btn btn--ghost" id="settings-logout">退出登录</button>
         </div>

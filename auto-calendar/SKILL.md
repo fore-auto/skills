@@ -4,9 +4,9 @@ slug: calendar
 displayName: 星野日历
 display_name: 星野日历
 display_name_en: Stellar Calendar
-description: "星野日历 · 全栈日历应用创建器（fore.vip）。在 WorkBuddy Cloud 上从零搭一个带 TODO 的日历：年/月简/月详细三种视图、点日期弹 TODO（内容+优先级）、玻璃拟态 HERO 背景（可实时生成或替换）、可拖拽桌面小宠物与互动特效；再挂一个每天定时检查当天 TODO 的行程助手，重要事项自主创建一次性提前提醒并回写状态。数据库/登录托管在 WorkBuddy Cloud，定时任务用平台 automation。当用户说「做个日历应用 / 日历 TODO / 日程管理应用 / 带提醒的日历 / 桌面宠物日历」时使用。"
-description_zh: "在 WorkBuddy Cloud 搭一个带桌面宠物与 HERO 背景的日历应用：三视图 + 点日期 TODO + 高级感界面；再配每天定时行程助手，重要事项自主提前提醒。沉淀自一次真实全栈跑通：云服务激活、建表 RLS、ImageGen、发布、automation 全链路。"
-description_en: "Stellar Calendar · full-stack calendar app builder (fore.vip). Build a TODO calendar on WorkBuddy Cloud with year/month/detailed views, day-click TODO popups (content + priority), a glassmorphism hero background (AI-generated or user-replaced), and a draggable desktop pet with micro-interactions, then attach a daily automation that reviews the day's TODOs, builds a schedule, and self-creates one-off reminders for high-priority items. Database and login are managed by WorkBuddy Cloud. Use when the user asks for a calendar app, calendar TODOs, a schedule manager, or a pet calendar."
+description: "星野日历 · 全栈日历应用创建器（fore.vip）。在 WorkBuddy Cloud 上从零搭一个带 TODO 的日历：年/月简/月详细三种视图、点日期弹 TODO（内容+优先级）、暖白纸感编辑风 HERO（内置 SVG 场景 / 渐变预设 / 图片可替换）、可拖拽桌面小宠物与互动特效；再挂一个每天定时检查当天 TODO 的行程助手，重要事项自主创建一次性提前提醒并回写状态。数据库/登录托管在 WorkBuddy Cloud，定时任务用平台 automation。当用户说「做个日历应用 / 日历 TODO / 日程管理应用 / 带提醒的日历 / 桌面宠物日历」时使用。"
+description_zh: "在 WorkBuddy Cloud 搭一个带桌面宠物与 HERO 的日历应用：三视图 + 点日期 TODO + 暖白纸感编辑风界面；再配每天定时行程助手，重要事项自主提前提醒。沉淀自一次真实全栈跑通：云服务激活、建表 RLS、发布、automation 全链路。"
+description_en: "Stellar Calendar · full-stack calendar app builder (fore.vip). Build a TODO calendar on WorkBuddy Cloud with year/month/detailed views, day-click TODO popups (content + priority), a warm paper-editorial hero (built-in SVG scene, gradient presets or a user image), and a draggable desktop pet with micro-interactions, then attach a daily automation that reviews the day's TODOs, builds a schedule, and self-creates one-off reminders for high-priority items. Database and login are managed by WorkBuddy Cloud. Use when the user asks for a calendar app, calendar TODOs, a schedule manager, or a pet calendar."
 category: web
 version: 1.0.0
 author: fore.vip
@@ -31,13 +31,13 @@ compatibility:
 
 # 星野日历 · 全栈日历应用创建器
 
-一句话链路：**问两件事 → 开云服务建库 → 生成背景铺应用 → 本地验证发布 → 挂定时行程助手。**
+一句话链路：**问两件事 → 开云服务建库 → 铺应用（HERO 背景可选生成）→ 本地验证发布 → 挂定时行程助手。**
 
 **本文件只做路由。** 细节按下面两张表进对应文件，不在这里展开。
 
 ## 基本规则
 
-1. **开工先问两件事**（任务设定强制）：HERO 背景主题（按主题优化提示词、是否实时生成）、定时行程任务每天几点启动。一次问完，不分轮。实时生成图片前先告知 ImageGen 成本。
+1. **开工先问两件事**（任务设定强制）：HERO 背景方案（默认内置 SVG 纸感插画即可；若用户想自定义主题才用 ImageGen 出图或选渐变预设）、定时行程任务每天几点启动。一次问完，不分轮。实时生成图片前先告知 ImageGen 成本。
 2. **云服务激活必填 `domainPrefix`**：`applicationMode: create` 时缺它会直接报错；该前缀在激活时保留、创建后不可改，取应用名的英文 slug。intent 只用用户原话、不写「数据库/云服务」等技术词。
 3. **建库五步顺序不可换**：建表 → 索引 → `GRANT` → 开 RLS → 建策略。`GRANT` 与 `POLICY` 是两道独立的门，漏 GRANT 得到形似策略失效的 `42501`。
 4. **`owner_id` 是 TEXT 不是 uuid**：`auth.uid()` 返回 text，声明成 uuid 会在建表时类型不匹配失败。两表都走 `DEFAULT auth.uid()` + owner-only 策略，UPDATE 策略 `USING` 与 `WITH CHECK` 都要写。
@@ -52,10 +52,10 @@ compatibility:
 
 | 阶段 | 做什么 | 去哪查 |
 |---|---|---|
-| 0 · 问两件事 | HERO 主题（优化提示词 + 是否实时生成）、定时启动时间；告知 ImageGen 成本 | 本文件「基本规则」1 + `references/workflow.md` P0 |
+| 0 · 问两件事 | HERO 方案（默认 SVG 场景 / 渐变预设 / 是否 ImageGen 出图）、定时启动时间；告知 ImageGen 成本 | 本文件「基本规则」1 + `references/workflow.md` P0 |
 | 1 · 开云服务 | `workbuddy_cloud_service` 激活，拿 applicationId + publicConfig + domainPrefix | `references/cloud-service.md` |
 | 2 · 建库 | todos + settings 两表、GRANT、RLS 8 条策略、往返验证 | `references/schema.md` |
-| 3 · 生成背景 | ImageGen 按优化提示词出图，压缩成 webp | `references/ui-design.md` HERO 节 |
+| 3 · HERO 背景（可选） | 默认用内置 SVG 纸感插画，无需出图；用户要自定义时 ImageGen 按优化提示词出图压成 webp 走预设/上传，或直接用渐变预设 | `references/ui-design.md` HERO 节 |
 | 4 · 铺应用 | 跑 `scripts/init_project.py` 铺模板 + 写云端配置 | 本文件下方命令块 |
 | 5 · 本地验证 | http.server + 浏览器验三视图 / TODO CRUD / 设置 / 宠物 | `references/workflow.md` P5 |
 | 6 · 发布 | `workbuddy_sites_deploy` 复用 applicationId；写 `.genie` 的 entryHtml | `references/cloud-service.md` |
@@ -76,11 +76,11 @@ python3 scripts/init_project.py <目标目录> \
 | 模板文件 | 目标位置 |
 |---|---|
 | `index.html` | 根目录 |
-| `assets/config.js` | 根目录 `config.js`（写入云端四值） |
-| `assets/{app,cloud,almanac}.js`、`assets/styles.css` | `assets/` |
-| `assets/workbuddy-cloud-sdk.js` | `assets/`（本地 SDK，勿改） |
+| `config.js` | 根目录 `config.js`（写入云端四值） |
+| `app.js`、`cloud.js`、`almanac.js`、`styles.css` | `assets/` |
+| `workbuddy-cloud-sdk.js` | `assets/`（本地 SDK，勿改） |
 
-脚本只做三件事：把占位符替换成真实云端配置、把品牌名写入标题、把 HERO 图占位说明写进 README。业务逻辑集中在 `assets/app.js`，表字段集中在 `assets/cloud.js`，改需求优先动这两处。
+脚本只做三件事：按映射还原目录结构、把占位符替换成真实云端配置、把品牌名写入标题与文案。业务逻辑集中在 `assets/app.js`，表字段集中在 `assets/cloud.js`，改需求优先动这两处。
 
 ## 文件路由
 
@@ -97,7 +97,7 @@ python3 scripts/init_project.py <目标目录> \
 ## 硬约束（每条都来自一次真实跑通）
 
 1. **点日期弹窗、三视图切换、TODO CRUD 都在前端完成**，登录用云端 auth（微信/WorkBuddy OAuth + 邮箱验证码），未登录只读空态、不崩。
-2. **HERO 三态可替换**：预设渐变、图片 URL、本地上传（canvas 压到 1600px / jpeg 0.78 存 data URL 进 settings）；存云端才算持久。
+2. **HERO 背景可替换**：默认内置 SVG 纸感场景（太阳+远山+留白，随页面自适应）；渐变预设（晨光/青岚/暮云）、图片 URL、本地上传（canvas 压到 1600px / jpeg 0.78 存 data URL 进 settings）；存云端才算持久。有自定义背景时隐藏 SVG 场景并叠加浅色遮罩保证文字可读。
 3. **桌面宠物落四元组**：触发/动画/反馈/特效齐全才进代码；支持拖拽换位置与点击气泡，`prefers-reduced-motion` 下静态呈现。
 4. **年视图 mini 格用 `has-todo`/`has-high` 类做圆点标记**，别在 12×31 格子里塞文字。
 5. **数据库往返必验**：INSERT→SELECT→UPDATE→DELETE 各一次、UPDATE 的 note 回读、测试数据清理干净（count=0），再进入发布。

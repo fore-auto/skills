@@ -2,34 +2,41 @@
 
 ## 视觉基调
 
-深蓝星空（`#0a1030` → `#26356e`）+ 金色点缀（`#ffd97d`）+ 玻璃拟态（`rgba(255,255,255,.06)` + `backdrop-filter: blur`）。字号克制、留白充足、圆角统一（18px）。红色主色仅用于优先级 high 标记与周日列，符合中文用户对「重要/警示=红」的直觉。
+暖白纸感（背景 `#f5f2ec`、卡片 `#fffdfa`）+ 墨色文字（`#1f1d1a` / `#6b665f` / `#a19b92`）+ 朱砂红主色（`#e53e3e`，呼应小红书式中文审美「重要/今日=红」）。辅助语义色：节气青 `#2f8f79`、中等优先级琥珀 `#d9942a`、次要/完成绿 `#3a9a72`。
+
+- 去玻璃拟态、去深色霓虹：不再使用深蓝星空底图与金色渐变。
+- 圆角统一：卡片 20px、弹窗 22–24px、日历格 12px、按钮 10px、胶囊 999px。
+- 阴影克制：`0 1px 2px rgba(31,29,26,.03), 0 14px 40px rgba(31,29,26,.05)`。
+- 字体：系统无衬线（PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei），数字开 `font-feature-settings: "tnum"`。
+- 参考坐标：Apple Calendar 的克制留白、Things 3 的纸面质感、日式历书的节气印章。
 
 ## HERO 区
 
-- 结构：`.hero-bg`（背景图/渐变）+ `.hero-veil`（上下渐变遮罩，顶部透明到底部融进主体背景）+ `.hero-inner`（品牌栏、日期、问候、右上操作）。
-- 日期大标题（`clamp(30px,5vw,52px)`）+ 问候语按当前小时变（凌晨/早上/中午/下午/晚上）。
-- **三态背景**：
-  - 默认/预设：`default`=生成图 `url('hero.webp')`；`dawn`/`aurora`=CSS 渐变。
-  - 图片 URL：用户输入地址，`backgroundImage = url(...)`。
-  - 本地上传：FileReader → Image → canvas 压到 1600px 宽、jpeg 0.78 → data URL → 写进 settings 的 `hero_image_url`。
-- 提示词优化（ImageGen）：主体氛围 + 配色 + 构图留白（中左留白供标题）+ `no text, no words, no letters`；生成后压缩成 16:9 webp（≤200KB）。原图保留、不删生成资产。
-- AI 生成图在交付说明里如实标注；成本先告知。
+- 结构：`.hero`（暖色渐变底 + 径向淡红光晕）→ `.hero-bg`（自定义背景层）→ `.hero-veil`（图片遮罩）→ `.hero-art`（内置 SVG 场景）→ `.hero-inner`（品牌栏 `.hero-top`、日期、问候、almanac 胶囊）。
+- 内置 SVG 场景：右侧日出圆盘（`#f9cfa8 → #e9705a`）+ 同心细线 + 两层低饱和远山 + 三只飞鸟 + 左上细横线留白；`preserveAspectRatio="xMaxYMax meet"`，纯装饰 `aria-hidden`。
+- 日期大标题 `clamp(30px, 4.4vw, 46px)`、问候语按当前小时变化（凌晨/早上/中午/下午/晚上）。
+- **背景四态**：
+  - `default`：空字符串 → 清除 `.hero-bg`，显示 SVG 场景（推荐默认）。
+  - 渐变预设：`dawn`（晨光 `#fdf0e4→#f0b08a`）、`mist`（青岚 `#eef3ec→#bcd4c7`）、`dusk`（暮云 `#f5e9ec→#cbb3c8`）→ 写 `background-image: linear-gradient(...)`，`.hero` 加 `has-bg` 隐藏 SVG 场景。
+  - 图片 URL / 上传：`has-bg has-image`，`.hero-veil` 打开浅色遮罩 `rgba(251,249,244,.62) → 背景色`，保证文字对比度。
+- 上传链路：FileReader → Image → canvas 压到 1600px 宽、jpeg 0.78 → data URL → 即时预览 `applyHeroBackground()` → 写进 settings 的 `hero_image_url`。
+- 如确需 ImageGen 出图：提示词按「主体氛围 + 配色 + 构图留白（中左留白）+ `no text, no words, no letters`」优化；生成后压成 16:9 webp（≤200KB）存 `assets/hero.webp`，再让用户把该路径/预设写进背景设置；成本先告知。
 
 ## 节假日与二十四节气（`assets/almanac.js`）
 
 - 数据来源：国务院办公厅各年度放假安排通知（休/调休班）+ 公开节气时间表，内置 2025–2027；按年度追加 `OFF_RANGES` / `WORKDAYS` / `FESTIVALS` / `TERMS`，未收录年份自动按普通日期显示。
 - 对外 API：`Almanac.forDate('YYYY-MM-DD') → { festival, term, off, work }`、`Almanac.upcoming(dateStr)` 找最近一个节气/节日。
-- 月/详视图格：右上角 `休`（红）/`班`（灰）角标；号码下方一行 `cell-almanac`，节日红色、节气青色（同名去重，如清明）；假期格淡红底。
-- 年视图 mini 格：假期 `is-off` 淡红底、节日日 `is-festival` 加红加粗、调休 `is-work` 变灰；`title` 提示日期 + 节日/节气 + 假期属性。
-- HERO 日期下 `hero-almanac` 胶囊：今天有节日/节气则显示「今日 · 冬至」，否则显示「下一节气 · 冬至 · 12 月 22 日 · 还有 7 天」。
+- 月/详视图格：右上角 `休`（红底红字）/`班`（灰底灰字）角标；号码下方一行 `cell-almanac`，节日红、节气青（同名去重，如清明）；假期格淡朱砂底 `#fcf4f1`。
+- 年视图 mini 格：假期 `is-off` 淡红底、节日 `is-festival` 红字加粗、调休 `is-work` 变灰；`title` 提示日期 + 节日/节气 + 假期属性。
+- HERO 日期下 `hero-almanac` 胶囊：今天有节日/节气显示「今日 · 冬至」，否则显示「下一节气 · 冬至 · 12 月 22 日 · 还有 7 天」。
 
 ## 三视图
 
 | 视图 | 关键实现 |
 |---|---|
-| 月简（默认） | 7 列 grid，起始补上月、末尾补下月至整周；每格日期号 + 休/班角标 + 节日/节气标签 + 小圆点（按 priority 着色 high红/medium金/low绿），今日金色边框，min-height 76px |
-| 月详细 | 同月网格但格子 min-height 加高到 118px；有 TODO 显示前 2 条（左边框按 priority 着色、done 加删除线），超出显示 `+N 项` |
-| 年 | 12 个 mini-month（4 列）、每个 7 列 mini 格；假期/节日/调休着色与 tooltip 提示；有 TODO 加 `has-todo` 圆点、有 high 加 `has-high` 红点、今日高亮 |
+| 月简（默认） | 7 列 grid（gap 6px），起始补上月、末尾补下月至整周；每格 `background: #faf8f3`、min-height 86px；日期号 + 休/班角标 + 节日/节气标签 + 底部圆点（high 红 / medium 琥珀 / low 绿）；今日白底 + 1.5px 朱砂内描边 + 淡红投影 |
+| 月详细 | 同月网格但格子 min-height 126px；有 TODO 显示前 2 条白底小条目（左边框按优先级着色、done 加删除线），超出显示 `+N 项` |
+| 年 | 12 个 mini-month（4 列，白底 1px 描边卡），每卡 7 列 mini 格；今日朱砂实心圆、假期淡红底、节日红字、调休灰字；有 TODO 底部琥珀圆点、有 high 变红点、今日上白点 |
 
 切换只改 `state.view` → 重新查区间数据（年查整年、月查当月）→ 重渲染。同步更新设置弹窗的默认视图下拉值。
 
@@ -37,31 +44,32 @@
 
 结构（`.day-card`，独立于普通 `.modal-card`）：
 
-- 头部 `.day-head`：左侧大号渐变日期数字 `.day-num` + 标题「YYYY 年 M 月 · 周X · 今天」+ 节日/节气/假期 chips；右侧进度区（`N 项 · 完成 M` + 百分比 + 金色进度条）。
-- 列表 `.todo-list`（max-height 40vh 可滚动）：每条 14px 圆角卡片，左边框按优先级着色（红/金/绿）；自定义勾选框（原生 input 透明覆盖 + `.todo-box` 勾选态金色渐变）；优先级徽章同色系 pill；删除按钮 hover 才全亮、hover 变红。
-- 排序：未完成在前、已完成在后，组内按 high→medium→low；已完成行降透明、文字删除线。
-- 空态：图标 + 文案；未登录态给出「去登录」按钮直接切登录弹窗。
-- 底部表单 `.todo-form`：聚焦时金色描边；上行输入框，下行左侧 `prio-picker` 分段按钮（重要/一般/次要，选中态用对应语义色）、右侧金色「+ 添加」按钮；回车提交。
+- 头部 `.day-head`：左侧大号渐变日期数字 `.day-num`（墨色到朱砂渐变，54px）+ 标题「YYYY 年 M 月 · 周X · 今天」+ 节日/节气/假期 chips；右侧进度区（`N 项 · 完成 M` + 朱砂百分比 + 细进度条 `#eee8dd` 底、`#f07c5c→#e53e3e` 填充）。
+- 列表 `.todo-list`（max-height 40vh 可滚动）：每条白底暖灰卡片 `#faf8f3` + 1px `#f0ebe1` 描边 + 3px 左边框按优先级着色（红/琥珀/绿）；自定义勾选框（原生 input 透明覆盖 + `.todo-box` 勾选态朱砂底白勾）；优先级徽章同色系浅底深字 pill；删除按钮 hover 全亮、hover 淡红底。
+- 排序：未完成在前、已完成在后，组内按 high→medium→low；已完成行左边框转灰、文字删除线变浅。
+- 空态：浅红圆角图标 + 文案；未登录态给出「去登录」按钮直接切登录弹窗。
+- 底部表单 `.todo-form`：浅暖灰底卡片，聚焦时朱砂描边 + 淡红 ring；上行输入框，下行左侧 `prio-picker` 分段按钮（重要/一般/次要，选中态用对应语义浅底深字）、右侧朱砂「+ 添加」按钮；回车提交。
 - 移动端 ≤720px 改为底部抽屉（`.modal--sheet` 的 `place-items: end` + 顶部大圆角 + safe-area padding）。
 
 ## 设置弹窗
 
-右上角齿轮（hover 旋转 45° 微动效）。内容：HERO 预设三按钮 + URL 输入 + 上传 + 默认视图下拉 + 宠物开关 + 保存/退出登录。保存到 settings 表（upsert），未登录只改本地不写云端。
+右上角圆形齿轮（hover 旋转 60°）。内容：HERO 按钮组「默认 / 晨光 / 青岚 / 暮云」+ URL 输入 + 上传 + 默认视图下拉 + 宠物开关 + 保存/退出登录。保存到 settings 表（upsert），未登录只改本地不写云端；预设切换即时预览。
 
 ## 桌面宠物（复用 auto-pet 的 L2 轻量路线）
 
-- 内联 SVG：发光渐变猫形（圆脸 + 双耳 + 眼睛 + 腮红），`feGaussianBlur` 柔光滤镜 + 地面投影。
+- 内联 SVG：奶白小猫（圆脸 + 双耳 + 腮红 + 朱砂项圈 + 金色铃铛），墨色描边 `#2a2622`，地面柔和投影，不用发光滤镜——与纸感编辑风一致。
 - **互动四元组**（缺一不进代码）：
   - 触发：定时（4.2s）眨眼；点击跳一下 + 气泡随机语句；pointer 拖拽换位置。
   - 动画：`petFloat` 漂浮、`petHop` 跳跃、`pet--blink` 眨眼、气泡 `bubbleIn`。
   - 反馈：气泡文案（元气/喝水/重要的事/陪伴/点日历）随机。
-  - 联合特效：发光滤镜 + 投影同步。
+  - 联合特效：SVG 投影 + CSS drop-shadow 同步。
 - 拖拽仅在 HERO 区内、坐标 clamp 到边界；`pointerdown/move/up` + `setPointerCapture`；拖拽后抑制一次 click 气泡。
 - `prefers-reduced-motion: reduce` 下动画时长归零、静态呈现（英雄区宠物仍显示）。
 - 宠物显隐由 settings.pet_enabled 控制。
 
 ## 响应式与可访问性
 
-- ≤720px：HERO 内边距收窄、品牌副标题隐藏、视图切换与导航压缩、年视图改 2 列、宠物缩小到 72px。
-- 关键控件带 `aria-label`/`role`，弹窗 `role="dialog" aria-modal="true"`，Esc 关闭，点遮罩关闭。
+- ≤900px：品牌副标题与工具栏提示隐藏。
+- ≤720px：HERO 内边距收窄、标题间距压缩、SVG 场景降透明；视图切换与导航压缩；日历格 gap 4px、min-height 64px；年视图改 2 列；宠物缩小到 66px；弹窗底部抽屉化。
+- 关键控件带 `aria-label`/`role`，弹窗 `role="dialog" aria-modal="true"`，Esc 关闭，点遮罩关闭；统一 `:focus-visible` 朱砂描边。
 - 文案禁「最/第一/保证/独家」；宠物与背景是装饰，不承载关键信息。

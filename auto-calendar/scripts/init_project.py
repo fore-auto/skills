@@ -21,7 +21,6 @@ LAYOUT = {
     'app.js': 'assets/app.js',
     'almanac.js': 'assets/almanac.js',
     'workbuddy-cloud-sdk.js': 'assets/workbuddy-cloud-sdk.js',
-    'hero.webp': 'assets/hero.webp',
 }
 
 TEXT_EXT = {'.html', '.js', '.css'}
@@ -87,7 +86,7 @@ def main() -> None:
         print('  2. config.js 仍是占位符，需传 --endpoint / --resource-id / --publishable-key')
     else:
         print('  2. config.js 已写入云端配置')
-    print('  3. 生成 HERO 背景覆盖 assets/hero.webp（或沿用内置默认图）')
+    print('  3. HERO 默认用内置 SVG 纸感场景；如需自定义背景，在设置里选预设 / 上传图片（或 ImageGen 出图）')
     print('  4. python3 -m http.server <port> --bind 127.0.0.1（后台常驻）做浏览器验证')
     print('  5. workbuddy_sites_deploy 发布（复用 applicationId），.genie 写入 entryHtml: index.html')
     print('  6. 按 references/automation.md 创建每日定时行程助手')
