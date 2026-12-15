@@ -2,12 +2,12 @@
 
 ## 视觉基调
 
-暖白纸感（背景 `#f5f2ec`、卡片 `#fffdfa`）+ 墨色文字（`#1f1d1a` / `#6b665f` / `#a19b92`）+ 朱砂红主色（`#e53e3e`，呼应小红书式中文审美「重要/今日=红」）。辅助语义色：节气青 `#2f8f79`、中等优先级琥珀 `#d9942a`、次要/完成绿 `#3a9a72`。
+暖白磨砂玻璃（背景暖白渐变 + 三处低饱和光晕 `#f4f0e9` 基底、卡片半透明白 `rgba(255,253,250,.5~.68)`）+ 墨色文字（`#1f1d1a` / `#6b665f` / `#a19b92`）+ 朱砂红主色（`#e53e3e`，呼应小红书式中文审美「重要/今日=红」）+ 细颗粒噪点（`body::after` 的 SVG `feTurbulence`，opacity 0.06、multiply）。辅助语义色：节气青 `#2f8f79`、中等优先级琥珀 `#d9942a`、次要/完成绿 `#3a9a72`。
 
-- 去玻璃拟态、去深色霓虹：不再使用深蓝星空底图与金色渐变。
+- 磨砂三件套：半透明白底 + `backdrop-filter: blur(16~28px) saturate(160%)` + 1px 白色高光边（`--glass-line: rgba(255,255,255,.72)`）与 `inset 0 1px 0` 顶部高光；卡片、日历格、弹窗、按钮、胶囊统一使用，保留纸感温度而不是冷色玻璃。
 - 圆角统一：卡片 20px、弹窗 22–24px、日历格 12px、按钮 10px、胶囊 999px。
-- 阴影克制：`0 1px 2px rgba(31,29,26,.03), 0 14px 40px rgba(31,29,26,.05)`。
-- 字体：系统无衬线（PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei），数字开 `font-feature-settings: "tnum"`。
+- 阴影克制：`0 1px 2px rgba(31,29,26,.03), 0 18px 48px rgba(31,29,26,.07)`，配合内高光形成「玻璃片浮起」层次。
+- 字体：系统无衬线（PingFang SC / HarmonyOS Sans SC / MiSans / Microsoft YaHei），字重整体偏粗（正文基线 500、标签 700、标题 800），数字开 `font-feature-settings: "tnum"`。
 - 参考坐标：Apple Calendar 的克制留白、Things 3 的纸面质感、日式历书的节气印章。
 
 ## HERO 区
@@ -34,7 +34,7 @@
 
 | 视图 | 关键实现 |
 |---|---|
-| 月简（默认） | 7 列 grid（gap 6px），起始补上月、末尾补下月至整周；每格 `background: #faf8f3`、min-height 86px；日期号 + 休/班角标 + 节日/节气标签 + 底部圆点（high 红 / medium 琥珀 / low 绿）；今日白底 + 1.5px 朱砂内描边 + 淡红投影 |
+| 月简（默认） | 7 列 grid（gap 6px），起始补上月、末尾补下月至整周；每格半透明暖白玻璃 `rgba(250,248,243,.46)` + 白色细边、min-height 86px；日期号 + 休/班角标 + 节日/节气标签 + 底部圆点（high 红 / medium 琥珀 / low 绿）；今日近白玻璃底 + 1.5px 朱砂内描边 + 淡红投影 |
 | 月详细 | 同月网格但格子 min-height 126px；有 TODO 显示前 2 条白底小条目（左边框按优先级着色、done 加删除线），超出显示 `+N 项` |
 | 年 | 12 个 mini-month（4 列，白底 1px 描边卡），每卡 7 列 mini 格；今日朱砂实心圆、假期淡红底、节日红字、调休灰字；有 TODO 底部琥珀圆点、有 high 变红点、今日上白点 |
 
@@ -48,7 +48,7 @@
 - 列表 `.todo-list`（max-height 40vh 可滚动）：每条白底暖灰卡片 `#faf8f3` + 1px `#f0ebe1` 描边 + 3px 左边框按优先级着色（红/琥珀/绿）；自定义勾选框（原生 input 透明覆盖 + `.todo-box` 勾选态朱砂底白勾）；优先级徽章同色系浅底深字 pill；删除按钮 hover 全亮、hover 淡红底。
 - 排序：未完成在前、已完成在后，组内按 high→medium→low；已完成行左边框转灰、文字删除线变浅。
 - 空态：浅红圆角图标 + 文案；未登录态给出「去登录」按钮直接切登录弹窗。
-- 底部表单 `.todo-form`：浅暖灰底卡片，聚焦时朱砂描边 + 淡红 ring；上行输入框，下行左侧 `prio-picker` 分段按钮（重要/一般/次要，选中态用对应语义浅底深字）、右侧朱砂「+ 添加」按钮；回车提交。
+- 底部表单 `.todo-form`：半透明磨砂容器 `rgba(255,255,255,.42)` + 白色细边 + 内高光，聚焦只做「提亮 + 柔和暖边」：`background → rgba(255,255,255,.72)`、`border-color → rgba(229,62,62,.26)`、淡红扩散阴影 `0 10px 26px rgba(229,62,62,.08)`，**不要整圈描边 / 3px ring**；`.todo-input` 必须 `outline: none` 且全局 `:focus-visible` 规则排除 `input`，否则会出现重影边框。上行输入框（`caret-color: var(--accent)`），下行左侧 `prio-picker` 分段按钮（半透明底、选中态用对应语义浅底深字）、右侧朱砂「+ 添加」按钮；回车提交。
 - 移动端 ≤720px 改为底部抽屉（`.modal--sheet` 的 `place-items: end` + 顶部大圆角 + safe-area padding）。
 
 ## 设置弹窗
@@ -71,5 +71,6 @@
 
 - ≤900px：品牌副标题与工具栏提示隐藏。
 - ≤720px：HERO 内边距收窄、标题间距压缩、SVG 场景降透明；视图切换与导航压缩；日历格 gap 4px、min-height 64px；年视图改 2 列；宠物缩小到 66px；弹窗底部抽屉化。
-- 关键控件带 `aria-label`/`role`，弹窗 `role="dialog" aria-modal="true"`，Esc 关闭，点遮罩关闭；统一 `:focus-visible` 朱砂描边。
+- 关键控件带 `aria-label`/`role`，弹窗 `role="dialog" aria-modal="true"`，Esc 关闭，点遮罩关闭；按钮/下拉用 `:focus-visible` 朱砂描边，文本输入框不加外描边（由容器聚焦态承担，避免重影）。
+- 移动端 `backdrop-filter` 较重，注意只给面板级元素（卡片/弹窗/胶囊）加，不要给 42 个日期格逐个加。
 - 文案禁「最/第一/保证/独家」；宠物与背景是装饰，不承载关键信息。
