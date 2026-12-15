@@ -16,7 +16,9 @@
 
 - 结构：`.hero`（暖色渐变底 + 径向淡红光晕）→ `.hero-bg`（自定义背景层）→ `.hero-veil`（图片遮罩）→ `.hero-art`（内置 SVG 场景）→ `.hero-inner`（品牌栏 `.hero-top`、日期、问候、almanac 胶囊）。
 - 内置 SVG 场景：右侧日出圆盘（`#f9cfa8 → #e9705a`）+ 同心细线 + 两层低饱和远山 + 三只飞鸟 + 左上细横线留白；`preserveAspectRatio="xMaxYMax meet"`，纯装饰 `aria-hidden`。
-- 日期大标题 `clamp(30px, 4.4vw, 46px)`、问候语按当前小时变化（凌晨/早上/中午/下午/晚上）。
+- 日期大标题 `clamp(30px, 4.4vw, 46px)`（只放「YYYY 年 M 月 D 日」）、问候语按当前小时变化（凌晨/早上/中午/下午/晚上）。
+- 日期下方 `.hero-when` 行：`.hero-week` 星期**独立成行**（不进大标题、不用 `·` 拼接），后接 `.hero-clock` 磨砂胶囊实时时钟——`#hero-clock-hm` 显示 `HH:mm`、`#hero-clock-sec` 显示 `:SS`（朱砂色强调），`tnum` 等宽防抖。
+  - 时钟逻辑：`startHeroClock()` 递归 `setTimeout(1000 - Date.now() % 1000)` 对齐整秒边界、避免漂移；仅值变化时写 DOM；`visibilitychange` 回前台立即校准；跨天以 `state.heroDay` 检测并重跑 `refreshHeroDate()` 同步日期/问候/节气。
 - **背景四态**：
   - `default`：空字符串 → 清除 `.hero-bg`，显示 SVG 场景（推荐默认）。
   - 渐变预设：`dawn`（晨光 `#fdf0e4→#f0b08a`）、`mist`（青岚 `#eef3ec→#bcd4c7`）、`dusk`（暮云 `#f5e9ec→#cbb3c8`）→ 写 `background-image: linear-gradient(...)`，`.hero` 加 `has-bg` 隐藏 SVG 场景。

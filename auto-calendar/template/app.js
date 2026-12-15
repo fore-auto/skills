@@ -18,6 +18,7 @@
     cursor: new Date(),
     selectedDate: null,
     draftPriority: 'medium',
+    heroDay: '',
   }
 
   const HERO_PRESETS = {
@@ -185,12 +186,34 @@
   /* ---------- 渲染 ---------- */
   function refreshHeroDate() {
     const now = new Date()
-    const week = '星期' + WEEK[now.getDay()]
-    $('#hero-date').textContent = now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日 · ' + week
+    $('#hero-date').textContent = now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日'
+    $('#hero-week').textContent = '星期' + WEEK[now.getDay()]
+    state.heroDay = ymd(now)
     const h = now.getHours()
     const greet = h < 6 ? '夜深了，早点休息' : h < 11 ? '早上好，开启美好的一天' : h < 14 ? '中午好，记得午间小憩' : h < 18 ? '下午好，保持节奏' : '晚上好，复盘今天吧'
     $('#hero-greeting').textContent = greet
     renderHeroAlmanac(now)
+  }
+
+  /* HERO 时针：对齐整秒边界跳秒，后台节流回来立即校准；跨天同步日期/问候/节气 */
+  let heroClockTimer = 0
+  function refreshHeroClock() {
+    const now = new Date()
+    const hm = pad(now.getHours()) + ':' + pad(now.getMinutes())
+    const sec = ':' + pad(now.getSeconds())
+    const hmEl = $('#hero-clock-hm')
+    const secEl = $('#hero-clock-sec')
+    if (hmEl && hmEl.textContent !== hm) hmEl.textContent = hm
+    if (secEl && secEl.textContent !== sec) secEl.textContent = sec
+    if (state.heroDay !== ymd(now)) {
+      state.heroDay = ymd(now)
+      refreshHeroDate()
+    }
+  }
+  function startHeroClock() {
+    clearTimeout(heroClockTimer)
+    refreshHeroClock()
+    heroClockTimer = setTimeout(startHeroClock, 1000 - (Date.now() % 1000))
   }
 
   function todosForDate(dateStr) {
@@ -613,6 +636,7 @@
       if (e.key === 'Escape') $$('.modal').forEach((m) => { m.hidden = true })
     })
     $('#avatar-btn').addEventListener('click', openSettings)
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) startHeroClock() })
   }
 
   function step(dir) {
@@ -625,6 +649,7 @@
   async function boot() {
     bindEvents()
     initPet()
+    startHeroClock()
     await initSession()
     await loadSettings()
     await loadTodos()

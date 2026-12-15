@@ -57,7 +57,7 @@ compatibility:
 | 字重 | 正文基线 500、标签/按钮 700、标题/日期/徽章 800；`input/select/button` 继承字重；数字开 `tnum` | 同上 |
 | 圆角/阴影 | 卡片 20px、弹窗 22–24px、日期格 12px、按钮 10px、胶囊 999px；阴影克制 + 内高光 | 同上 |
 | 语义色 | 主色朱砂 `#e53e3e`、节气青 `#2f8f79`、中等优先级琥珀 `#d9942a`、次要/完成绿 `#3a9a72` | 同上 |
-| HERO | **默认内置 SVG 日出远山场景，不生成图片**；三档渐变预设 晨光/青岚/暮云；URL/上传图经 canvas 压 1600px jpeg .78 存 data URL，叠浅色遮罩保可读 | `index.html` `.hero-art`、`app.js` `HERO_PRESETS` |
+| HERO | **默认内置 SVG 日出远山场景，不生成图片**；三档渐变预设 晨光/青岚/暮云；URL/上传图经 canvas 压 1600px jpeg .78 存 data URL，叠浅色遮罩保可读；大标题只放年月日，**星期独立成行**（`.hero-week`），旁置磨砂胶囊实时时钟 `HH:mm` + 朱砂秒（整秒对齐跳秒、回前台校准、跨天同步） | `index.html` `.hero-art` / `.hero-when`、`app.js` `HERO_PRESETS` / `startHeroClock` |
 | 节假日/节气 | 内置 2025–2027 国务院放假（休/班）+ 24 节气（`almanac.js`）；月/详格右上角标 + 标签，年视图 mini 色点/色字，HERO 胶囊显示今日或下一节气；未收录年份按普通日显示 | `assets/almanac.js` |
 | TODO 弹窗 | `.day-card`：墨色→朱砂渐变大日期 + 进度条；任务卡按优先级左边框着色、自定义勾选框；输入聚焦**只提亮 + 柔和暖边，绝不出现整圈描边/ring**（全局 `:focus-visible` 排除 `input`） | `assets/styles.css` 弹窗节 |
 | 桌面宠物 | 奶白小猫 SVG（墨色描边 + 腮红 + 朱砂项圈 + 金铃铛），互动四元组：定时眨眼 / 点击气泡 / 拖拽换位；`reduced-motion` 静态；`settings.pet_enabled` 控制显隐 | `index.html` `#pet`、`app.js`、`styles.css` |
