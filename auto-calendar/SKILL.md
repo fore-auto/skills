@@ -4,9 +4,9 @@ slug: calendar
 displayName: 星野日历
 display_name: 星野日历
 display_name_en: Stellar Calendar
-description: "星野日历 · 全栈日历应用创建器（fore.vip）。在 WorkBuddy Cloud 上从零搭一个带 TODO 的日历：年/月简/月详细三种视图、点日期弹 TODO（内容+优先级）、暖白纸感编辑风 HERO（内置 SVG 场景 / 渐变预设 / 图片可替换）、可拖拽桌面小宠物与互动特效；再挂一个每天定时检查当天 TODO 的行程助手，重要事项自主创建一次性提前提醒并回写状态。数据库/登录托管在 WorkBuddy Cloud，定时任务用平台 automation。当用户说「做个日历应用 / 日历 TODO / 日程管理应用 / 带提醒的日历 / 桌面宠物日历」时使用。"
-description_zh: "在 WorkBuddy Cloud 搭一个带桌面宠物与 HERO 的日历应用：三视图 + 点日期 TODO + 暖白纸感编辑风界面；再配每天定时行程助手，重要事项自主提前提醒。沉淀自一次真实全栈跑通：云服务激活、建表 RLS、发布、automation 全链路。"
-description_en: "Stellar Calendar · full-stack calendar app builder (fore.vip). Build a TODO calendar on WorkBuddy Cloud with year/month/detailed views, day-click TODO popups (content + priority), a warm paper-editorial hero (built-in SVG scene, gradient presets or a user image), and a draggable desktop pet with micro-interactions, then attach a daily automation that reviews the day's TODOs, builds a schedule, and self-creates one-off reminders for high-priority items. Database and login are managed by WorkBuddy Cloud. Use when the user asks for a calendar app, calendar TODOs, a schedule manager, or a pet calendar."
+description: "星野日历 · 全栈日历应用创建器（fore.vip）。在 WorkBuddy Cloud 上从零搭一个带 TODO 的日历：年/月简/月详细三种视图、点日期弹 TODO（内容+优先级）、暖白磨砂玻璃编辑风 HERO（内置 SVG 场景 / 渐变预设 / 图片可替换）、节假日与二十四节气、可拖拽桌面小宠物与互动特效；再挂一个每天定时检查当天 TODO 的行程助手，重要事项自主创建一次性提前提醒并回写状态。数据库/登录托管在 WorkBuddy Cloud，定时任务用平台 automation。当用户说「做个日历应用 / 日历 TODO / 日程管理应用 / 带提醒的日历 / 桌面宠物日历」时使用。"
+description_zh: "在 WorkBuddy Cloud 搭一个带桌面宠物与 HERO 的日历应用：三视图 + 点日期 TODO + 节假日节气 + 暖白磨砂玻璃界面；再配每天定时行程助手，重要事项自主提前提醒。沉淀自一次真实全栈跑通：云服务激活、建表 RLS、发布、automation 全链路。"
+description_en: "Stellar Calendar · full-stack calendar app builder (fore.vip). Build a TODO calendar on WorkBuddy Cloud with year/month/detailed views, day-click TODO popups (content + priority), holiday & solar-term markers, a warm frosted-glass editorial hero (built-in SVG scene, gradient presets or a user image), and a draggable desktop pet with micro-interactions, then attach a daily automation that reviews the day's TODOs, builds a schedule, and self-creates one-off reminders for high-priority items. Database and login are managed by WorkBuddy Cloud. Use when the user asks for a calendar app, calendar TODOs, a schedule manager, or a pet calendar."
 category: web
 version: 1.0.0
 author: fore.vip
@@ -48,6 +48,24 @@ compatibility:
 9. **定时任务 prompt 必须自包含**：写死 applicationId、表结构、查询 SQL、创建 once 提醒的调用方式与 cwds——未来运行看不到当前对话。提醒只对 high+pending 事项建、每条最多一次；读不到数据库就如实说、不编造 TODO。
 10. **文案合规**：避开「最 / 第一 / 保证 / 独家」；背景图是 AI 生成如实标注；图片改动先告知成本、经确认再生成。
 
+## 默认设定（收敛版 · 除非用户明确要求，一律按此交付）
+
+| 维度 | 默认设定 | 落地位置 |
+|---|---|---|
+| 视觉基调 | 暖白纸感 + 磨砂玻璃 + 朱砂红 `#e53e3e` 点缀，编辑式留白；不用深色星空、不用金色霓虹 | `assets/styles.css` `:root` |
+| 磨砂三件套 | 半透明白底 `rgba(255,253,250,.5~.68)` + `backdrop-filter: blur(16~28px) saturate(160%)` + 1px 白高光边 + `inset 0 1px 0` 顶部高光；`body::after` SVG `feTurbulence` 细颗粒（opacity .06 / multiply / `pointer-events:none`）；42 个日期格**不**逐格 blur | 同上 |
+| 字重 | 正文基线 500、标签/按钮 700、标题/日期/徽章 800；`input/select/button` 继承字重；数字开 `tnum` | 同上 |
+| 圆角/阴影 | 卡片 20px、弹窗 22–24px、日期格 12px、按钮 10px、胶囊 999px；阴影克制 + 内高光 | 同上 |
+| 语义色 | 主色朱砂 `#e53e3e`、节气青 `#2f8f79`、中等优先级琥珀 `#d9942a`、次要/完成绿 `#3a9a72` | 同上 |
+| HERO | **默认内置 SVG 日出远山场景，不生成图片**；三档渐变预设 晨光/青岚/暮云；URL/上传图经 canvas 压 1600px jpeg .78 存 data URL，叠浅色遮罩保可读 | `index.html` `.hero-art`、`app.js` `HERO_PRESETS` |
+| 节假日/节气 | 内置 2025–2027 国务院放假（休/班）+ 24 节气（`almanac.js`）；月/详格右上角标 + 标签，年视图 mini 色点/色字，HERO 胶囊显示今日或下一节气；未收录年份按普通日显示 | `assets/almanac.js` |
+| TODO 弹窗 | `.day-card`：墨色→朱砂渐变大日期 + 进度条；任务卡按优先级左边框着色、自定义勾选框；输入聚焦**只提亮 + 柔和暖边，绝不出现整圈描边/ring**（全局 `:focus-visible` 排除 `input`） | `assets/styles.css` 弹窗节 |
+| 桌面宠物 | 奶白小猫 SVG（墨色描边 + 腮红 + 朱砂项圈 + 金铃铛），互动四元组：定时眨眼 / 点击气泡 / 拖拽换位；`reduced-motion` 静态；`settings.pet_enabled` 控制显隐 | `index.html` `#pet`、`app.js`、`styles.css` |
+| 数据 | `todos` + `settings` 两表，`owner_id TEXT DEFAULT auth.uid()`，RLS owner-only 8 条；读写全走云 SDK | `assets/cloud.js`、`references/schema.md` |
+| 定时助手 | recurring；prompt 写死 applicationId / 表 / 查询 SQL；只对 high + pending 建一条 once 提前提醒 | `references/automation.md` |
+
+细节（三视图渲染、弹窗结构、响应式、可访问性）在 `references/ui-design.md`，与之冲突时以本表为准。
+
 ## 阶段路由
 
 | 阶段 | 做什么 | 去哪查 |
@@ -60,6 +78,7 @@ compatibility:
 | 5 · 本地验证 | http.server + 浏览器验三视图 / TODO CRUD / 设置 / 宠物 | `references/workflow.md` P5 |
 | 6 · 发布 | `workbuddy_sites_deploy` 复用 applicationId；写 `.genie` 的 entryHtml | `references/cloud-service.md` |
 | 7 · 定时助手 | 创建 recurring automation + 自包含 prompt | `references/automation.md` |
+| 8 · 收尾提示 | 交付回复最后必须提醒「还能继续改哪里」 | 本文件「收尾必做」+ `references/workflow.md` P8 |
 
 ## 铺模板
 
@@ -86,7 +105,7 @@ python3 scripts/init_project.py <目标目录> \
 
 | 文件 | 内容 |
 |---|---|
-| `references/workflow.md` | P0–P7 全流程、各阶段输入输出模板、验证清单、卡住求助 |
+| `references/workflow.md` | P0–P8 全流程、各阶段输入输出模板、验证清单、收尾改造提示、卡住求助 |
 | `references/schema.md` | 两表 DDL、8 条 RLS 策略、建库顺序、往返验证与报错对照 |
 | `references/cloud-service.md` | 激活参数、SDK 复用、`.genie`/发布链路、本环境工具实参差异 |
 | `references/ui-design.md` | 三视图渲染要点、TODO 弹窗、HERO 生成与替换、桌面宠物互动四元组 |
@@ -103,6 +122,21 @@ python3 scripts/init_project.py <目标目录> \
 5. **数据库往返必验**：INSERT→SELECT→UPDATE→DELETE 各一次、UPDATE 的 note 回读、测试数据清理干净（count=0），再进入发布。
 6. **automation 下次运行时间用 `date -r <ms/1000>` 核对**，不手算时间戳。
 7. **交付给一个应用卡片**：`present_files` 只传 `.genie` 标记，不传入口 HTML 或源码。
+
+## 收尾必做 · 应用完成后提醒用户还能改哪里
+
+应用创建并发布完成后，**最后一条回复的结尾必须附一段「后续可继续改造的地方」**——按本次实际交付状况挑 4–6 条相关的，每条一句写清「改哪里 + 改成什么效果」，不逐条展开成长篇、不堆代码。
+
+| 可改造处 | 入口 | 说明 |
+|---|---|---|
+| 主题主色 / 质感 | `assets/styles.css` 顶部 `:root`（`--accent` 等） | 换主色只改 `--accent / --accent-strong / --accent-ink / --accent-soft`；磨砂强弱改各处 `backdrop-filter` 的 blur 值与表面透明度 |
+| HERO 背景 | 页面右上角设置齿轮；`index.html` 的 `.hero-art` SVG、`app.js` 的 `HERO_PRESETS` | 即时可切 默认/晨光/青岚/暮云、填图片 URL、上传图片；想换插画改 SVG 或再加一个预设键 |
+| 品牌名 / 文案 | `index.html` 的 `<title>`、`.brand-name`、`.brand-sub`、问候语 | 批量换默认名可重跑 `init_project.py --name "新名字"` |
+| 节假日 / 节气 | `assets/almanac.js` | 按现有 2025–2027 条目格式追加新年份的 `OFF_RANGES / WORKDAYS / FESTIVALS / TERMS`，未收录年份自动按普通日显示 |
+| TODO 字段 / 视图默认值 | `references/schema.md` DDL + `assets/cloud.js` 字段映射 + `app.js` 渲染；设置里的「默认视图」 | 加字段三处一起改；默认视图落 `settings.view_mode` |
+| 桌面宠物 | `index.html` `#pet` SVG、`app.js` 气泡文案、`styles.css` 动画 | 设置齿轮可关显隐；默认关闭把 `settings.pet_enabled` 置 false |
+| 定时助手 | automation 的 rrule 与 prompt（见 `references/automation.md`） | 改触发时间或提醒策略（提前量、是否只提醒 important）时同步改 prompt |
+| 重新发布 | `workbuddy_sites_deploy` 复用同一 `applicationId` | 本地改完覆盖发布即可，线上链接不变；发布前本地跑一遍浏览器复验 |
 
 ## 技术支持
 
