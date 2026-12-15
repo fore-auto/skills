@@ -15,23 +15,34 @@
 - 提示词优化（ImageGen）：主体氛围 + 配色 + 构图留白（中左留白供标题）+ `no text, no words, no letters`；生成后压缩成 16:9 webp（≤200KB）。原图保留、不删生成资产。
 - AI 生成图在交付说明里如实标注；成本先告知。
 
+## 节假日与二十四节气（`assets/almanac.js`）
+
+- 数据来源：国务院办公厅各年度放假安排通知（休/调休班）+ 公开节气时间表，内置 2025–2027；按年度追加 `OFF_RANGES` / `WORKDAYS` / `FESTIVALS` / `TERMS`，未收录年份自动按普通日期显示。
+- 对外 API：`Almanac.forDate('YYYY-MM-DD') → { festival, term, off, work }`、`Almanac.upcoming(dateStr)` 找最近一个节气/节日。
+- 月/详视图格：右上角 `休`（红）/`班`（灰）角标；号码下方一行 `cell-almanac`，节日红色、节气青色（同名去重，如清明）；假期格淡红底。
+- 年视图 mini 格：假期 `is-off` 淡红底、节日日 `is-festival` 加红加粗、调休 `is-work` 变灰；`title` 提示日期 + 节日/节气 + 假期属性。
+- HERO 日期下 `hero-almanac` 胶囊：今天有节日/节气则显示「今日 · 冬至」，否则显示「下一节气 · 冬至 · 12 月 22 日 · 还有 7 天」。
+
 ## 三视图
 
 | 视图 | 关键实现 |
 |---|---|
-| 月简（默认） | 7 列 grid，起始补上月、末尾补下月至 42 格；每格日期号 + 小圆点（按 priority 着色 high红/medium金/low绿），今日金色边框 |
-| 月详细 | 同月网格但格子 min-height 加高到 104px；有 TODO 显示前 2 条（左边框按 priority 着色、done 加删除线），超出显示 `+N 项` |
-| 年 | 12 个 mini-month（4 列）、每个 7 列 mini 格；有 TODO 加 `has-todo` 圆点、有 high 加 `has-high` 红点、今日高亮；不在格子里塞文字 |
+| 月简（默认） | 7 列 grid，起始补上月、末尾补下月至整周；每格日期号 + 休/班角标 + 节日/节气标签 + 小圆点（按 priority 着色 high红/medium金/low绿），今日金色边框，min-height 76px |
+| 月详细 | 同月网格但格子 min-height 加高到 118px；有 TODO 显示前 2 条（左边框按 priority 着色、done 加删除线），超出显示 `+N 项` |
+| 年 | 12 个 mini-month（4 列）、每个 7 列 mini 格；假期/节日/调休着色与 tooltip 提示；有 TODO 加 `has-todo` 圆点、有 high 加 `has-high` 红点、今日高亮 |
 
 切换只改 `state.view` → 重新查区间数据（年查整年、月查当月）→ 重渲染。同步更新设置弹窗的默认视图下拉值。
 
 ## 日期 TODO 弹窗
 
-- 点任意日期格（含年视图 mini 格）打开；标题显示完整年月日；顶部显示「N 项安排」。
-- 列表项：勾选框（切换 pending/done）、内容、优先级徽章、删除按钮；左边框按优先级着色。
-- 底部表单：内容输入（≤80 字）+ 优先级下拉（重要/一般/次要）+ 添加按钮。
-- 未登录：列表显示「请先登录」，添加按钮提示登录，不崩。
-- 空态：「这一天还没有安排，添加第一项吧 ✦」。
+结构（`.day-card`，独立于普通 `.modal-card`）：
+
+- 头部 `.day-head`：左侧大号渐变日期数字 `.day-num` + 标题「YYYY 年 M 月 · 周X · 今天」+ 节日/节气/假期 chips；右侧进度区（`N 项 · 完成 M` + 百分比 + 金色进度条）。
+- 列表 `.todo-list`（max-height 40vh 可滚动）：每条 14px 圆角卡片，左边框按优先级着色（红/金/绿）；自定义勾选框（原生 input 透明覆盖 + `.todo-box` 勾选态金色渐变）；优先级徽章同色系 pill；删除按钮 hover 才全亮、hover 变红。
+- 排序：未完成在前、已完成在后，组内按 high→medium→low；已完成行降透明、文字删除线。
+- 空态：图标 + 文案；未登录态给出「去登录」按钮直接切登录弹窗。
+- 底部表单 `.todo-form`：聚焦时金色描边；上行输入框，下行左侧 `prio-picker` 分段按钮（重要/一般/次要，选中态用对应语义色）、右侧金色「+ 添加」按钮；回车提交。
+- 移动端 ≤720px 改为底部抽屉（`.modal--sheet` 的 `place-items: end` + 顶部大圆角 + safe-area padding）。
 
 ## 设置弹窗
 

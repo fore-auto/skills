@@ -6,6 +6,8 @@
   const $$ = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel))
   const WEEK = ['日', '一', '二', '三', '四', '五', '六']
   const PRIORITY = { high: '重要', medium: '一般', low: '次要' }
+  const ALMANAC_EMPTY = { festival: '', term: '', off: false, work: false }
+  const Almanac = window.Almanac || { forDate: () => ALMANAC_EMPTY, upcoming: () => null }
 
   const state = {
     session: null,
@@ -15,6 +17,7 @@
     view: 'month',
     cursor: new Date(),
     selectedDate: null,
+    draftPriority: 'medium',
   }
 
   const HERO_PRESETS = {
@@ -123,6 +126,47 @@
     $('#setting-pet').checked = state.settings.pet_enabled !== false
   }
 
+  /* ---------- 节假日 / 节气展示 ---------- */
+  function almanacTags(a) {
+    const tags = []
+    if (a.festival) tags.push('<span class="cell-tag festival">' + esc(a.festival) + '</span>')
+    if (a.term && a.term !== a.festival) tags.push('<span class="cell-tag term">' + esc(a.term) + '</span>')
+    return tags.join('')
+  }
+
+  function almanacChips(dateStr) {
+    const a = Almanac.forDate(dateStr)
+    const chips = []
+    if (a.festival) chips.push('<span class="al-chip al-chip--festival">' + esc(a.festival) + '</span>')
+    if (a.term && a.term !== a.festival) chips.push('<span class="al-chip al-chip--term">' + esc(a.term) + '</span>')
+    if (a.off) chips.push('<span class="al-chip al-chip--off">假期</span>')
+    else if (a.work) chips.push('<span class="al-chip al-chip--work">调休上班</span>')
+    return chips.join('')
+  }
+
+  function renderHeroAlmanac(now) {
+    const el = $('#hero-almanac')
+    const ds = ymd(now)
+    const a = Almanac.forDate(ds)
+    if (a.festival || a.term) {
+      const names = []
+      if (a.festival) names.push(esc(a.festival))
+      if (a.term && a.term !== a.festival) names.push(esc(a.term))
+      let text = '今日 · <b>' + names.join(' · ') + '</b>'
+      if (a.off) text += ' · 假期'
+      else if (a.work) text += ' · 调休上班'
+      el.innerHTML = text
+      el.hidden = false
+      return
+    }
+    const up = Almanac.upcoming(ds)
+    if (!up) { el.hidden = true; return }
+    const parts = up.date.split('-').map(Number)
+    const dateLabel = (parts[0] === now.getFullYear() ? '' : parts[0] + ' 年 ') + parts[1] + ' 月 ' + parts[2] + ' 日'
+    el.innerHTML = (up.type === 'term' ? '下一节气' : '下一个节日') + ' · <b>' + esc(up.name) + '</b> · ' + dateLabel + (up.days > 0 ? ' · 还有 ' + up.days + ' 天' : ' · 就是今天')
+    el.hidden = false
+  }
+
   /* ---------- 渲染 ---------- */
   function refreshHeroDate() {
     const now = new Date()
@@ -131,6 +175,7 @@
     const h = now.getHours()
     const greet = h < 6 ? '夜深了，早点休息' : h < 11 ? '早上好，开启美好的一天' : h < 14 ? '中午好，记得午间小憩' : h < 18 ? '下午好，保持节奏' : '晚上好，复盘今天吧'
     $('#hero-greeting').textContent = greet
+    renderHeroAlmanac(now)
   }
 
   function todosForDate(dateStr) {
@@ -163,7 +208,6 @@
     const startDow = first.getDay()
     const daysInMonth = new Date(y, m + 1, 0).getDate()
     const cells = []
-    const today = new Date()
 
     // 上月补位
     for (let i = 0; i < startDow; i++) {
@@ -174,7 +218,7 @@
     for (let d = 1; d <= daysInMonth; d++) {
       cells.push(cellHTML(new Date(y, m, d), false, detailed))
     }
-    // 下月补位到 42 格
+    // 下月补位到整周
     const total = startDow + daysInMonth
     const tail = (7 - (total % 7)) % 7
     for (let i = 1; i <= tail; i++) {
@@ -185,17 +229,26 @@
       '<div class="week-head">' + WEEK.map((w) => '<span>' + w + '</span>').join('') + '</div>' +
       '<div class="month-grid">' + cells.join('') + '</div>'
     bindCells()
-    void today
   }
 
   function cellHTML(date, isOut, detailed) {
     const ds = ymd(date)
     const items = todosForDate(ds)
+    const info = Almanac.forDate(ds)
     const today = new Date()
     const cls = ['cell']
     if (isOut) cls.push('is-out')
     if (sameDay(date, today)) cls.push('is-today')
-    let inner = '<div class="cell-num">' + date.getDate() + '</div>'
+    if (info.off) cls.push('is-holiday')
+
+    let inner = '<div class="cell-top"><div class="cell-num">' + date.getDate() + '</div>'
+    if (info.off) inner += '<span class="cell-badge off">休</span>'
+    else if (info.work) inner += '<span class="cell-badge work">班</span>'
+    inner += '</div>'
+
+    const tags = almanacTags(info)
+    if (tags) inner += '<div class="cell-almanac">' + tags + '</div>'
+
     if (detailed && items.length) {
       const shown = items.slice(0, 2)
       let rows = shown.map((t) =>
@@ -222,17 +275,28 @@
       const cells = []
       for (let i = 0; i < startDow; i++) cells.push('<span class="is-out"></span>')
       for (let d = 1; d <= daysInMonth; d++) {
-        const ds = ymd(new Date(y, m, d))
+        const date = new Date(y, m, d)
+        const ds = ymd(date)
         const items = todosForDate(ds)
+        const info = Almanac.forDate(ds)
         const cls = []
-        if (sameDay(new Date(y, m, d), today)) cls.push('is-today')
+        if (sameDay(date, today)) cls.push('is-today')
         if (items.length) cls.push('has-todo')
         if (items.some((t) => t.priority === 'high')) cls.push('has-high')
-        cells.push('<span class="' + cls.join(' ') + '" data-date="' + ds + '" title="' + ds + '">' + d + '</span>')
+        if (info.off) cls.push('is-off')
+        if (info.festival) cls.push('is-festival')
+        if (info.work) cls.push('is-work')
+        let title = ds
+        if (info.festival) title += ' · ' + info.festival
+        if (info.term && info.term !== info.festival) title += ' · ' + info.term
+        if (info.off) title += '（假期）'
+        else if (info.work) title += '（调休上班）'
+        if (items.length) title += ' · ' + items.length + ' 项安排'
+        cells.push('<span class="' + cls.join(' ') + '" data-date="' + ds + '" title="' + esc(title) + '">' + d + '</span>')
       }
       months.push(
         '<div class="mini-month"><div class="mini-title">' + (m + 1) + ' 月</div>' +
-        '<div class="mini-grid">' + WEEK.map((w) => '<span style="opacity:.5;font-size:9px">' + w + '</span>').join('') + cells.join('') + '</div></div>'
+        '<div class="mini-grid">' + WEEK.map((w) => '<span class="mini-wd">' + w + '</span>').join('') + cells.join('') + '</div></div>'
       )
     }
     cal.innerHTML = '<div class="year-grid">' + months.join('') + '</div>'
@@ -246,33 +310,76 @@
   }
 
   /* ---------- 日期 TODO 弹窗 ---------- */
+  function syncPriorityPicker() {
+    $$('.prio-btn').forEach((b) => {
+      const on = b.dataset.priority === state.draftPriority
+      b.classList.toggle('is-active', on)
+      b.setAttribute('aria-checked', on ? 'true' : 'false')
+    })
+  }
+
   function openDay(dateStr) {
     state.selectedDate = dateStr
+    state.draftPriority = 'medium'
     const d = new Date(dateStr + 'T00:00:00')
-    $('#day-modal-title').textContent = d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日'
+    const today = new Date()
+    $('#day-num').textContent = d.getDate()
+    $('#day-modal-title').textContent =
+      d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 · 周' + WEEK[d.getDay()] + (sameDay(d, today) ? ' · 今天' : '')
+    $('#day-almanac').innerHTML = almanacChips(dateStr)
+    syncPriorityPicker()
     renderTodoList()
     $('#day-modal').hidden = false
-    if (state.uid) setTimeout(() => $('#todo-input').focus(), 100)
+    if (state.uid) setTimeout(() => $('#todo-input').focus(), 120)
   }
 
   function renderTodoList() {
     const list = $('#todo-list')
-    const items = todosForDate(state.selectedDate)
-    $('#day-count').textContent = items.length + ' 项安排'
+    const raw = todosForDate(state.selectedDate)
+    const order = { high: 0, medium: 1, low: 2 }
+    const items = raw.slice().sort((a, b) => {
+      const da = a.status === 'done' ? 1 : 0
+      const db = b.status === 'done' ? 1 : 0
+      if (da !== db) return da - db
+      return (order[a.priority] == null ? 1 : order[a.priority]) - (order[b.priority] == null ? 1 : order[b.priority])
+    })
+    const done = items.filter((t) => t.status === 'done').length
+    const pct = items.length ? Math.round((done / items.length) * 100) : 0
+    $('#day-count').textContent = items.length ? items.length + ' 项 · 完成 ' + done : '暂无安排'
+    $('#day-done').textContent = pct + '%'
+    $('#day-progress-bar').style.width = pct + '%'
+
     if (!state.uid) {
-      list.innerHTML = '<li class="todo-empty">请先登录，再安排这一天</li>'
+      list.innerHTML =
+        '<li class="todo-empty">' +
+        '<span class="todo-empty-icon">✦</span>' +
+        '<p>登录后即可为这一天安排行程</p>' +
+        '<button type="button" class="btn btn--primary btn--sm" id="day-login-btn">去登录</button>' +
+        '</li>'
+      const btn = $('#day-login-btn')
+      if (btn) btn.addEventListener('click', () => { $('#day-modal').hidden = true; $('#login-modal').hidden = false })
       return
     }
     if (!items.length) {
-      list.innerHTML = '<li class="todo-empty">这一天还没有安排，添加第一项吧 ✦</li>'
+      list.innerHTML =
+        '<li class="todo-empty">' +
+        '<span class="todo-empty-icon">＋</span>' +
+        '<p>这一天还很空</p>' +
+        '<span class="todo-empty-sub">在下方写下第一项安排吧</span>' +
+        '</li>'
       return
     }
     list.innerHTML = items.map((t) =>
-      '<li class="todo-item ' + t.priority + (t.status === 'done' ? ' is-done' : '') + '" data-id="' + t.id + '">' +
-      '<input type="checkbox" class="todo-check" ' + (t.status === 'done' ? 'checked' : '') + ' aria-label="完成" />' +
+      '<li class="todo-item ' + esc(t.priority) + (t.status === 'done' ? ' is-done' : '') + '" data-id="' + t.id + '">' +
+      '<label class="todo-check-wrap" aria-label="标记完成">' +
+      '<input type="checkbox" class="todo-check" ' + (t.status === 'done' ? 'checked' : '') + ' />' +
+      '<span class="todo-box"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6 9.5 3.6"/></svg></span>' +
+      '</label>' +
       '<span class="todo-text">' + esc(t.title) + '</span>' +
-      '<span class="todo-priority-badge">' + (PRIORITY[t.priority] || t.priority) + '</span>' +
-      '<button type="button" class="todo-del" title="删除">×</button>' +
+      '<span class="todo-badge">' + esc(PRIORITY[t.priority] || t.priority) + '</span>' +
+      '<button type="button" class="todo-del" title="删除" aria-label="删除">' +
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/></svg>' +
+      '</button>' +
       '</li>'
     ).join('')
     list.querySelectorAll('.todo-item').forEach((li) => {
@@ -282,12 +389,20 @@
     })
   }
 
+  let adding = false
   async function addTodo(title, priority) {
+    if (adding) return
+    adding = true
     try {
       await Cloud.insertTodo({ title, priority, todo_date: state.selectedDate, status: 'pending' })
       toast('已添加')
       await loadTodos(); render(); renderTodoList()
-    } catch (error) { toast('添加失败：' + (error.message || '请确认已登录')) }
+      if (state.uid) setTimeout(() => $('#todo-input').focus(), 60)
+    } catch (error) {
+      toast('添加失败：' + (error.message || '请确认已登录'))
+    } finally {
+      adding = false
+    }
   }
 
   async function toggleTodo(id, done) {
@@ -459,14 +574,20 @@
       void otpPending
     })
 
+    $$('.prio-btn').forEach((b) => b.addEventListener('click', () => {
+      state.draftPriority = b.dataset.priority
+      syncPriorityPicker()
+      $('#todo-input').focus()
+    }))
+
     $('#todo-form').addEventListener('submit', (e) => {
       e.preventDefault()
       const input = $('#todo-input')
       const title = input.value.trim()
-      if (!title) return
+      if (!title) { input.focus(); return }
       if (!state.uid) { toast('请先登录'); return }
-      addTodo(title, $('#todo-priority').value)
       input.value = ''
+      addTodo(title, state.draftPriority)
     })
 
     $$('[data-close]').forEach((b) => b.addEventListener('click', () => { $('#' + b.dataset.close).hidden = true }))

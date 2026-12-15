@@ -22,6 +22,7 @@
         <div class="hero-title">
           <div class="hero-date" id="hero-date">—</div>
           <div class="hero-greeting" id="hero-greeting">把每一天，安排得恰到好处</div>
+          <div class="hero-almanac" id="hero-almanac" hidden></div>
         </div>
         <div class="hero-actions">
           <button type="button" class="icon-btn" id="settings-btn" aria-label="设置" title="设置">
@@ -90,22 +91,38 @@
     <footer class="footer">星野日历 · 数据保存在你自己的云端空间</footer>
 
     <!-- 日期 TODO 弹窗 -->
-    <div class="modal" id="day-modal" hidden>
-      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="day-modal-title">
+    <div class="modal modal--sheet" id="day-modal" hidden>
+      <div class="day-card" role="dialog" aria-modal="true" aria-labelledby="day-modal-title">
         <button type="button" class="modal-close" data-close="day-modal" aria-label="关闭">×</button>
-        <div class="modal-head">
-          <h2 id="day-modal-title">—</h2>
-          <span class="day-count" id="day-count">0 项安排</span>
+        <div class="day-head">
+          <div class="day-date">
+            <span class="day-num" id="day-num">1</span>
+            <div class="day-meta">
+              <h2 id="day-modal-title">—</h2>
+              <div class="day-almanac" id="day-almanac"></div>
+            </div>
+          </div>
+          <div class="day-stat">
+            <div class="day-stat-top"><span id="day-count">暂无安排</span><b id="day-done">0%</b></div>
+            <div class="day-progress"><i id="day-progress-bar"></i></div>
+          </div>
         </div>
         <ul class="todo-list" id="todo-list"></ul>
         <form class="todo-form" id="todo-form">
-          <input type="text" id="todo-input" maxlength="80" placeholder="新增一项安排…" autocomplete="off" />
-          <select id="todo-priority" aria-label="优先级">
-            <option value="high">重要</option>
-            <option value="medium" selected>一般</option>
-            <option value="low">次要</option>
-          </select>
-          <button type="submit" class="btn btn--primary">添加</button>
+          <div class="todo-form-row">
+            <input type="text" class="todo-input" id="todo-input" maxlength="80" placeholder="添加一项安排，回车即可保存…" autocomplete="off" />
+          </div>
+          <div class="todo-form-foot">
+            <div class="prio-picker" role="radiogroup" aria-label="优先级">
+              <button type="button" class="prio-btn" data-priority="high" role="radio" aria-checked="false">重要</button>
+              <button type="button" class="prio-btn is-active" data-priority="medium" role="radio" aria-checked="true">一般</button>
+              <button type="button" class="prio-btn" data-priority="low" role="radio" aria-checked="false">次要</button>
+            </div>
+            <button type="submit" class="todo-add" id="todo-add">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              添加
+            </button>
+          </div>
         </form>
       </div>
     </div>
@@ -175,6 +192,7 @@
 
     <script src="assets/workbuddy-cloud-sdk.js"></script>
     <script src="config.js"></script>
+    <script src="assets/almanac.js"></script>
     <script src="assets/cloud.js"></script>
     <script src="assets/app.js"></script>
   </body>

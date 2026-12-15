@@ -19,6 +19,7 @@ LAYOUT = {
     'styles.css': 'assets/styles.css',
     'cloud.js': 'assets/cloud.js',
     'app.js': 'assets/app.js',
+    'almanac.js': 'assets/almanac.js',
     'workbuddy-cloud-sdk.js': 'assets/workbuddy-cloud-sdk.js',
     'hero.webp': 'assets/hero.webp',
 }

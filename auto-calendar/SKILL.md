@@ -77,7 +77,7 @@ python3 scripts/init_project.py <目标目录> \
 |---|---|
 | `index.html` | 根目录 |
 | `assets/config.js` | 根目录 `config.js`（写入云端四值） |
-| `assets/{app,cloud,styles}.js|css` | `assets/` |
+| `assets/{app,cloud,almanac}.js`、`assets/styles.css` | `assets/` |
 | `assets/workbuddy-cloud-sdk.js` | `assets/`（本地 SDK，勿改） |
 
 脚本只做三件事：把占位符替换成真实云端配置、把品牌名写入标题、把 HERO 图占位说明写进 README。业务逻辑集中在 `assets/app.js`，表字段集中在 `assets/cloud.js`，改需求优先动这两处。
