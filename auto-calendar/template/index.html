@@ -39,10 +39,15 @@
       </svg>
       <div class="hero-inner">
         <div class="hero-top">
-          <div class="brand">
-            <span class="brand-mark">汐</span>
-            <span class="brand-name">汐玥日历</span>
-            <span class="brand-sub">XIYUE · 每日行程</span>
+          <div class="brand" id="brand">
+            <div class="cal-switch" id="cal-switch">
+              <button type="button" class="brand-logo cal-switch-btn" id="cal-switch-btn" aria-haspopup="menu" aria-expanded="false" aria-label="切换日历" title="切换日历">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="cal-menu" id="cal-menu" role="menu" hidden></div>
+            </div>
+            <span class="brand-name" id="brand-name">汐玥日历</span>
+            <span class="brand-sub" id="brand-sub">XIYUE · 每日行程</span>
           </div>
           <div class="hero-actions">
             <button type="button" class="icon-btn" id="settings-btn" aria-label="设置" title="设置">
@@ -92,18 +97,6 @@
     <main class="wrap">
       <div class="toolbar">
         <div class="toolbar-left">
-          <!-- 日历范围切换：个人日历 / 小组日历 -->
-          <div class="cal-switch" id="cal-switch">
-            <button type="button" class="cal-switch-btn" id="cal-switch-btn" aria-haspopup="menu" aria-expanded="false" aria-label="切换日历">
-              <span class="cal-switch-ic" id="cal-switch-ic" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-5.8 7-5.8s6.4 2 7 5.8"/></svg>
-              </span>
-              <span class="cal-switch-name" id="cal-switch-name">个人日历</span>
-              <span class="cal-switch-meta" id="cal-switch-meta"></span>
-              <svg class="cal-switch-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <div class="cal-menu" id="cal-menu" role="menu" hidden></div>
-          </div>
           <div class="view-switch" role="tablist" aria-label="视图切换">
             <button type="button" class="tab" data-view="year" role="tab">年</button>
             <button type="button" class="tab is-active" data-view="month" role="tab">月</button>

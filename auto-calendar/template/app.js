@@ -224,11 +224,16 @@
     const wrap = $('#cal-switch')
     if (!wrap) return
     wrap.classList.toggle('is-group', !!g)
-    $('#cal-switch-ic').innerHTML = g ? ICON_GROUP : ICON_PERSON
-    $('#cal-switch-name').textContent = g ? g.name : '个人日历'
-    const meta = $('#cal-switch-meta')
-    meta.textContent = g ? groupMembers(g.id).length + ' 人' : ''
-    meta.hidden = !g
+    const brand = $('#brand')
+    if (brand) brand.classList.toggle('is-group', !!g)
+    const nameEl = $('#brand-name')
+    if (nameEl) {
+      nameEl.textContent = g ? g.name : '汐玥日历'
+      nameEl.title = g ? '小组共享日历 · ' + g.name : '汐玥日历'
+    }
+    const sub = $('#brand-sub')
+    if (sub) sub.textContent = g ? '小组共享 · ' + groupMembers(g.id).length + ' 人' : 'XIYUE · 每日行程'
+    document.title = g ? g.name + ' · 汐玥日历' : '汐玥日历 · XIYUE'
     renderCalMenu()
   }
 

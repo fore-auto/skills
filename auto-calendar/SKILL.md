@@ -63,7 +63,7 @@ compatibility:
 | 节假日/节气/农历 | 内置 2025–2027 国务院放假（休/班）+ 24 节气（`almanac.js`）+ 1900–2050 农历（`lunar.js`，逐月大小月事实表）；月/详格：日期号下小字农历（初一显示月名如「冬月」，其余如「初八」）+ 右上角标 + 节日/节气标签；年视图 mini 色点/色字；HERO 胶囊显示今日或下一节气；TODO 弹窗加「农历X月X日」chip；**设置齿轮可关「农历」显示**（`settings.show_lunar`，关后日期格与弹窗都隐藏） | `assets/almanac.js`、`assets/lunar.js`、`app.js` `lunarEnabled()` |
 | TODO 弹窗 | `.day-card`：墨色→朱砂渐变大日期 + 进度条；任务卡按优先级左边框着色、自定义勾选框；输入聚焦**只提亮 + 柔和暖边，绝不出现整圈描边/ring**（全局 `:focus-visible` 排除 `input`） | `assets/styles.css` 弹窗节 |
 | 桌面宠物 | 奶白小猫 SVG（墨色描边 + 腮红 + 朱砂项圈 + 金铃铛），互动四元组：定时眨眼 / 点击气泡 / 拖拽换位；`reduced-motion` 静态；`settings.pet_enabled` 控制显隐 | `index.html` `#pet`、`app.js`、`styles.css` |
-| 小组共享日历 | 工具栏「个人日历 / 小组」下拉：列出个人日历与我的小组（成员数）；点小组切换为小组日历，展示全体成员 TODO（每条带归属人胶囊 `我/成员名`，他人 TODO 只读不可勾选/删除）；小组项右侧 `＋` 展开 `重命名/邀请码/删除`（普通成员为 `邀请码/退出小组`）；底部 `＋ 创建小组` 与 `加入邀请码`；弹窗含创建、加入、重命名、邀请码（大字码+复制+成员列表）、删除二次确认 | `index.html` `.cal-switch`/小组弹窗、`app.js` `renderSwitcher`/`switchCalendar`、`styles.css` |
+| 小组共享日历 | 标题 LOGO 改为向下箭头按钮（`.brand-logo` 嵌在 `.cal-switch` 内）：点开列出个人日历与我的小组（成员数）；**切到小组后大标题 `.brand-name` 直接变成小组名**（副标题变 `小组共享 · N 人`，切回恢复「汐玥日历」），小组日历展示全体成员 TODO（每条带归属人胶囊 `我/成员名`，他人 TODO 只读不可勾选/删除）；小组项右侧 `＋` 展开 `重命名/邀请码/删除`（普通成员为 `邀请码/退出小组`）；底部 `＋ 创建小组` 与 `加入邀请码`；弹窗含创建、加入、重命名、邀请码（大字码+复制+成员列表）、删除二次确认 | `index.html` 标题 `.brand`/`.brand-logo`、`.cal-menu`、小组弹窗；`app.js` `renderSwitcher`/`switchCalendar`；`styles.css` |
 | 数据 | `todos`（含可空 `group_id`）、`settings`、`groups`、`group_members` 四表 + 4 个 SECURITY DEFINER 函数；个人日历只读 `group_id IS NULL` 且自己 owner 的 TODO，小组日历按 `group_id` 读全部成员 TODO；成员仅可写入/更新/删除自己的 TODO，组长可重命名/删除小组（删组级联清理成员与小组 TODO） | `assets/cloud.js`、`references/schema.md` |
 | 定时助手 | recurring；prompt 写死 applicationId / 表 / 查询 SQL；只对 high + pending 建一条 once 提前提醒 | `references/automation.md` |
 
@@ -138,7 +138,7 @@ python3 scripts/init_project.py <目标目录> \
 | 节假日 / 节气 | `assets/almanac.js` | 按现有 2025–2027 条目格式追加新年份的 `OFF_RANGES / WORKDAYS / FESTIVALS / TERMS`，未收录年份自动按普通日显示 |
 | 农历 | `assets/lunar.js`；设置齿轮「农历」开关（`settings.show_lunar`） | 1900–2050 逐月大小月事实表，超范围自动不显示；要扩展年份重算 `YEAR_CODES`；开关只影响展示不删数据 |
 | TODO 字段 / 视图默认值 | `references/schema.md` DDL + `assets/cloud.js` 字段映射 + `app.js` 渲染；设置里的「默认视图」 | 加字段三处一起改；默认视图落 `settings.view_mode` |
-| 小组日历 | 工具栏下拉（`.cal-switch`）+ 小组弹窗；`app.js` 小组管理函数、`assets/cloud.js` 小组 API；`references/schema.md` 四表与 4 个函数 | 邀请码长度/生成规则改 `cal_create_group`；想加「成员管理/转让组长」改 RLS + RPC；普通成员仅能看/写自己的 TODO，组长可重命名/删组 |
+| 小组日历 | 标题 LOGO 下拉（`.cal-switch` + `.brand-logo`）+ 小组弹窗；`app.js` 小组管理函数（`renderSwitcher` 改大标题/副标题/`document.title`）、`assets/cloud.js` 小组 API；`references/schema.md` 四表与 4 个函数 | 邀请码长度/生成规则改 `cal_create_group`；想加「成员管理/转让组长」改 RLS + RPC；普通成员仅能看/写自己的 TODO，组长可重命名/删组 |
 | 桌面宠物 | `index.html` `#pet` SVG、`app.js` 气泡文案、`styles.css` 动画 | 设置齿轮可关显隐；默认关闭把 `settings.pet_enabled` 置 false |
 | 定时助手 | automation 的 rrule 与 prompt（见 `references/automation.md`） | 改触发时间或提醒策略（提前量、是否只提醒 important）时同步改 prompt |
 | 重新发布 | `workbuddy_sites_deploy` 复用同一 `applicationId` | 本地改完覆盖发布即可，线上链接不变；发布前本地跑一遍浏览器复验 |
