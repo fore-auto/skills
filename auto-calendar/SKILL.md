@@ -4,9 +4,9 @@ slug: calendar
 displayName: 日历应用
 display_name: 日历应用
 display_name_en: Calendar App
-description: "日历应用 · 全栈日历应用创建器（fore.vip）。在 WorkBuddy Cloud 上从零搭一个带 TODO 的日历：年/月简/月详细三种视图、点日期弹 TODO（内容+优先级）、暖白磨砂玻璃编辑风 HERO（内置 SVG 场景 / 渐变预设 / 图片可替换）、节假日与二十四节气、小组共享日历（创建小组 / 邀请码加入 / 查看所有成员 TODO）、可拖拽桌面小宠物与互动特效；再挂一个每天定时检查当天 TODO 的行程助手，重要事项自主创建一次性提前提醒并回写状态。数据库/登录托管在 WorkBuddy Cloud，定时任务用平台 automation。当用户说「做个日历应用 / 日历 TODO / 日程管理应用 / 带提醒的日历 / 小组共享日历 / 桌面宠物日历」时使用。"
-description_zh: "在 WorkBuddy Cloud 搭一个带桌面宠物与 HERO 的日历应用：三视图 + 点日期 TODO + 节假日节气 + 小组共享日历（邀请码加入、成员共享查看 TODO）+ 暖白磨砂玻璃界面；再配每天定时行程助手，重要事项自主提前提醒。沉淀自一次真实全栈跑通：云服务激活、建表 RLS、小组 RPC、发布、automation 全链路。"
-description_en: "Xiyue Calendar · full-stack calendar app builder (fore.vip). Build a TODO calendar on WorkBuddy Cloud with year/month/detailed views, day-click TODO popups (content + priority), holiday & solar-term markers, shared group calendars (create a group, join by invite code, view every member's TODOs), a warm frosted-glass editorial hero, and a draggable desktop pet, then attach a daily automation that reviews the day's TODOs and self-creates one-off reminders for high-priority items. Use when the user asks for a calendar app, calendar TODOs, a schedule manager, a shared team calendar, or a pet calendar."
+description: "日历应用 · 全栈日历应用创建器（fore.vip）。从零搭一个带 TODO 的专属个人日历：年/月简/月详细三种视图、点日期弹 TODO（内容+优先级）、暖白磨砂玻璃编辑风 HERO（内置 SVG 场景 / 渐变预设 / 图片可替换）、节假日与二十四节气、小组共享日历（创建小组 / 邀请码加入 / 查看所有成员 TODO）、可拖拽桌面小宠物与宠物音乐盒（点击宠物打开、可加载本地音乐文件夹）；再挂一个每天定时检查当天 TODO 的行程助手，重要事项自主创建一次性提前提醒并回写状态。数据库/登录托管在 WorkBuddy Cloud，定时任务用平台 automation。当用户说「做个日历应用 / 日历 TODO / 日程管理应用 / 带提醒的日历 / 小组共享日历 / 桌面宠物日历」时使用。"
+description_zh: "带TODO的专属个人日历创建器：三视图 + 点日期 TODO + 节假日节气 + 小组共享日历（邀请码加入、成员共享查看 TODO）+ 暖白磨砂玻璃界面；再配每天定时行程助手，重要事项自主提前提醒。沉淀自一次真实全栈跑通：云服务激活、建表 RLS、小组 RPC、发布、automation 全链路。"
+description_en: "Xiyue Calendar · full-stack calendar app builder (fore.vip). Build a TODO calendar on WorkBuddy Cloud with year/month/detailed views, day-click TODO popups (content + priority), holiday & solar-term markers, shared group calendars (create a group, join by invite code, view every member's TODOs), a warm frosted-glass editorial hero, and a draggable desktop pet that opens a local-folder music player, then attach a daily automation that reviews the day's TODOs and self-creates one-off reminders for high-priority items. Use when the user asks for a calendar app, calendar TODOs, a schedule manager, a shared team calendar, or a pet calendar."
 category: web
 version: 1.0.0
 author: fore.vip
@@ -62,7 +62,8 @@ compatibility:
 | HERO | **默认内置 SVG 日出远山场景，不生成图片**；三档渐变预设 晨光/青岚/暮云；URL/上传图经 canvas 压 1600px jpeg .78 存 data URL，叠浅色遮罩保可读；大标题只放年月日，**星期独立成行**（`.hero-week`），旁置磨砂胶囊实时时钟 `HH:mm` + 朱砂秒（整秒对齐跳秒、回前台校准、跨天同步） | `index.html` `.hero-art` / `.hero-when`、`app.js` `HERO_PRESETS` / `startHeroClock` |
 | 节假日/节气/农历 | 内置 2025–2027 国务院放假（休/班）+ 24 节气（`almanac.js`）+ 1900–2050 农历（`lunar.js`，逐月大小月事实表）；月/详格：日期号下小字农历（初一显示月名如「冬月」，其余如「初八」）+ 右上角标 + 节日/节气标签；年视图 mini 色点/色字；HERO 胶囊显示今日或下一节气；TODO 弹窗加「农历X月X日」chip；**设置齿轮可关「农历」显示**（`settings.show_lunar`，关后日期格与弹窗都隐藏） | `assets/almanac.js`、`assets/lunar.js`、`app.js` `lunarEnabled()` |
 | TODO 弹窗 | `.day-card`：墨色→朱砂渐变大日期 + 进度条；任务卡按优先级左边框着色、自定义勾选框；输入聚焦**只提亮 + 柔和暖边，绝不出现整圈描边/ring**（全局 `:focus-visible` 排除 `input`） | `assets/styles.css` 弹窗节 |
-| 桌面宠物 | 奶白小猫 SVG（墨色描边 + 腮红 + 朱砂项圈 + 金铃铛），互动四元组：定时眨眼 / 点击气泡 / 拖拽换位；`reduced-motion` 静态；`settings.pet_enabled` 控制显隐 | `index.html` `#pet`、`app.js`、`styles.css` |
+| 桌面宠物 | 奶白小猫 SVG（墨色描边 + 腮红 + 朱砂项圈 + 金铃铛），互动四元组：定时眨眼 / 点击跳一下并打开「宠物音乐盒」/ 拖拽换位；`reduced-motion` 静态；`settings.pet_enabled` 控制显隐 | `index.html` `#pet`、`app.js`、`styles.css` |
+| 宠物音乐盒 | 点宠物弹出 `.music-card`：`加载本地音乐文件夹`（`<input type="file" webkitdirectory multiple>`，只取 mp3/wav/m4a/aac/flac/ogg/opus/webm，忽略隐藏文件与 `._`，按相对路径排序）；播放/暂停、上一首/下一首、可拖进度、音量滑杆与静音（音量存 `localStorage.xiyue_music_vol`）、列表点击切歌与均衡条；播完自动下一首；关闭弹窗后台继续播放；播放时宠物飘出音符 `.pet-note` | `index.html` `#music-modal`、`app.js` 宠物音乐盒函数、`styles.css` `.music-*` |
 | 小组共享日历 | 标题 LOGO 改为向下箭头按钮（`.brand-logo` 嵌在 `.cal-switch` 内）：点开列出个人日历与我的小组（成员数）；**切到小组后大标题 `.brand-name` 直接变成小组名**（副标题变 `小组共享 · N 人`，切回恢复「汐玥日历」），小组日历展示全体成员 TODO（每条带归属人胶囊 `我/成员名`，他人 TODO 只读不可勾选/删除）；小组项右侧 `＋` 展开 `重命名/邀请码/删除`（普通成员为 `邀请码/退出小组`）；底部 `＋ 创建小组` 与 `加入邀请码`；弹窗含创建、加入、重命名、邀请码（大字码+复制+成员列表）、删除二次确认 | `index.html` 标题 `.brand`/`.brand-logo`、`.cal-menu`、小组弹窗；`app.js` `renderSwitcher`/`switchCalendar`；`styles.css` |
 | 数据 | `todos`（含可空 `group_id`）、`settings`、`groups`、`group_members` 四表 + 4 个 SECURITY DEFINER 函数；个人日历只读 `group_id IS NULL` 且自己 owner 的 TODO，小组日历按 `group_id` 读全部成员 TODO；成员仅可写入/更新/删除自己的 TODO，组长可重命名/删除小组（删组级联清理成员与小组 TODO） | `assets/cloud.js`、`references/schema.md` |
 | 定时助手 | recurring；prompt 写死 applicationId / 表 / 查询 SQL；只对 high + pending 建一条 once 提前提醒 | `references/automation.md` |
@@ -111,7 +112,7 @@ python3 scripts/init_project.py <目标目录> \
 | `references/workflow.md` | P0–P8 全流程、各阶段输入输出模板、验证清单、收尾改造提示、卡住求助 |
 | `references/schema.md` | 四表 DDL（todos/settings/groups/group_members）、4 个 SECURITY DEFINER 函数、RLS 策略、建库顺序、个人/小组往返验证与报错对照 |
 | `references/cloud-service.md` | 激活参数、SDK 复用、`.genie`/发布链路、本环境工具实参差异 |
-| `references/ui-design.md` | 三视图渲染要点、TODO 弹窗、HERO 生成与替换、桌面宠物互动四元组 |
+| `references/ui-design.md` | 三视图渲染要点、TODO 弹窗、HERO 生成与替换、桌面宠物互动四元组、宠物音乐盒 |
 | `references/automation.md` | 定时行程助手 prompt 全文模板、once 提醒自创逻辑、状态回写、幂等 |
 | `scripts/init_project.py` | 铺模板 + 写云端配置 + 品牌替换 |
 | `template/` | 整站骨架：HTML + 数据层 + 逻辑层 + 样式 + 本地云 SDK |
@@ -120,7 +121,7 @@ python3 scripts/init_project.py <目标目录> \
 
 1. **点日期弹窗、三视图切换、TODO CRUD 都在前端完成**，登录用云端 auth（微信/WorkBuddy OAuth + 邮箱验证码），未登录只读空态、不崩。
 2. **HERO 背景可替换**：默认内置 SVG 纸感场景（太阳+远山+留白，随页面自适应）；渐变预设（晨光/青岚/暮云）、图片 URL、本地上传（canvas 压到 1600px / jpeg 0.78 存 data URL 进 settings）；存云端才算持久。有自定义背景时隐藏 SVG 场景并叠加浅色遮罩保证文字可读。
-3. **桌面宠物落四元组**：触发/动画/反馈/特效齐全才进代码；支持拖拽换位置与点击气泡，`prefers-reduced-motion` 下静态呈现。
+3. **桌面宠物落四元组**：触发/动画/反馈/特效齐全才进代码；支持拖拽换位置与点击打开宠物音乐盒（加载本地音乐文件夹用 `webkitdirectory`，只播音频文件），`prefers-reduced-motion` 下静态呈现。
 4. **年视图 mini 格用 `has-todo`/`has-high` 类做圆点标记**，别在 12×31 格子里塞文字。
 5. **数据库往返必验**：INSERT→SELECT→UPDATE→DELETE 各一次、UPDATE 的 note 回读、测试数据清理干净（count=0），再进入发布；小组另验「成员 B 未加入看不到 / 加入后看到 A 的小组 TODO 但看不到 A 的个人 TODO / B 改删不了 A 的 TODO / 只有组长能改名删组 / 删组级联清成员与小组 TODO」（可在单个 `DO $$` 事务里用 `set_config('request.jwt.claim.sub', ...)` + `set_config('role','authenticated',true)` 断言后 RAISE 回滚，库不留数据）。
 6. **automation 下次运行时间用 `date -r <ms/1000>` 核对**，不手算时间戳。
@@ -140,7 +141,8 @@ python3 scripts/init_project.py <目标目录> \
 | 农历 | `assets/lunar.js`；设置齿轮「农历」开关（`settings.show_lunar`） | 1900–2050 逐月大小月事实表，超范围自动不显示；要扩展年份重算 `YEAR_CODES`；开关只影响展示不删数据 |
 | TODO 字段 / 视图默认值 | `references/schema.md` DDL + `assets/cloud.js` 字段映射 + `app.js` 渲染；设置里的「默认视图」 | 加字段三处一起改；默认视图落 `settings.view_mode` |
 | 小组日历 | 标题 LOGO 下拉（`.cal-switch` + `.brand-logo`）+ 小组弹窗；`app.js` 小组管理函数（`renderSwitcher` 改大标题/副标题/`document.title`）、`assets/cloud.js` 小组 API；`references/schema.md` 四表与 4 个函数 | 邀请码长度/生成规则改 `cal_create_group`；想加「成员管理/转让组长」改 RLS + RPC；普通成员仅能看/写自己的 TODO，组长可重命名/删组 |
-| 桌面宠物 | `index.html` `#pet` SVG、`app.js` 气泡文案、`styles.css` 动画 | 设置齿轮可关显隐；默认关闭把 `settings.pet_enabled` 置 false |
+| 桌面宠物 | `index.html` `#pet` SVG、`app.js` 宠物交互与 `initPet`、`styles.css` 动画 | 设置齿轮可关显隐；默认关闭把 `settings.pet_enabled` 置 false |
+| 宠物音乐盒 | `index.html` `#music-modal`、`app.js` 宠物音乐盒段（`loadMusicFiles`/`loadMusicTrack`/`syncMusicState`）、`styles.css` `.music-*`；`.pet` 的 `z-index: 8` 需高于 `.hero-inner`（6）才可点击 | 想支持拖拽文件夹/歌单续播可扩展；音频扩展名白名单在 `AUDIO_EXT` |
 | 定时助手 | automation 的 rrule 与 prompt（见 `references/automation.md`） | 改触发时间或提醒策略（提前量、是否只提醒 important）时同步改 prompt |
 | 重新发布 | `workbuddy_sites_deploy` 复用同一 `applicationId` | 本地改完覆盖发布即可，线上链接不变；发布前本地跑一遍浏览器复验 |
 

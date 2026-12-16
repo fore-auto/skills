@@ -91,13 +91,30 @@
 
 - 内联 SVG：奶白小猫（圆脸 + 双耳 + 腮红 + 朱砂项圈 + 金色铃铛），墨色描边 `#2a2622`，地面柔和投影，不用发光滤镜——与纸感编辑风一致。
 - **互动四元组**（缺一不进代码）：
-  - 触发：定时（4.2s）眨眼；点击跳一下 + 气泡随机语句；pointer 拖拽换位置。
-  - 动画：`petFloat` 漂浮、`petHop` 跳跃、`pet--blink` 眨眼、气泡 `bubbleIn`。
-  - 反馈：气泡文案（元气/喝水/重要的事/陪伴/点日历）随机。
+  - 触发：定时（4.2s）眨眼；点击跳一下并打开「宠物音乐盒」弹窗（Enter/Space 同样触发）；pointer 拖拽换位置。
+  - 动画：`petFloat` 漂浮、`petHop` 跳跃、`pet--blink` 眨眼。
+  - 反馈：点击立刻弹出音乐盒；播放音乐时宠物右上角飘出朱砂音符 `.pet-note`（`pet--playing`）。
   - 联合特效：SVG 投影 + CSS drop-shadow 同步。
-- 拖拽仅在 HERO 区内、坐标 clamp 到边界；`pointerdown/move/up` + `setPointerCapture`；拖拽后抑制一次 click 气泡。
+- 拖拽仅在 HERO 区内、坐标 clamp 到边界；`pointerdown/move/up` + `setPointerCapture`；拖拽后抑制一次 click。
+- `.pet` 的 `z-index: 8` 必须高于 `.hero-inner`（`z-index: 6`），否则整块 hero 内容会挡住宠物点击。
 - `prefers-reduced-motion: reduce` 下动画时长归零、静态呈现（英雄区宠物仍显示）。
 - 宠物显隐由 settings.pet_enabled 控制。
+
+## 宠物音乐盒
+
+- 弹窗：`#music-modal`（通用 `.modal` 遮罩）+ `.modal-card.music-card`（max-width 460）。头部「宠物音乐盒」+ 曲目数胶囊 `.music-count`。
+- 当前曲目区 `.music-stage`：`music-cover` 朱砂渐变圆盘（含音符 SVG，播放时 `.is-spinning` 8s 旋转）+ `.music-track-name`（超长省略）+ `.music-track-meta`（所在子目录或文件夹名，空态给引导文案）。
+- 进度行 `.music-progress`：`#music-cur` / `#music-seek`（range 0–1000，按比例换算时间）/ `#music-dur`；拖动时 `seeking` 标记暂停 `timeupdate` 回写。
+- 控制行 `.music-controls`：上一首 `#music-prev`、48px 朱砂圆钮播放/暂停 `#music-play`（切换 `ICON_PLAY/ICON_PAUSE`）、下一首 `#music-next`；右侧 `.music-volume` 静音按钮 `#music-mute`（切换 `ICON_VOLUME/ICON_MUTE`）+ 音量滑杆 `#music-vol`（存 `localStorage.xiyue_music_vol`）。
+- 加载行 `.music-load-row`：`<label class="btn btn--primary btn--sm music-load-btn">加载本地音乐文件夹<input type="file" id="music-folder" webkitdirectory multiple hidden></label>` + `#music-folder-name`（显示所选文件夹名，未选时「未选择文件夹」）。点击选择文件夹用系统目录选择器；未载入曲目时点播放键也会唤起选择器。
+- 列表 `.music-playlist`：`max-height: 236px` 滚动；空态 `.music-empty`（虚线框 + 提示支持格式）；曲目按钮 `.music-item`（当前项 `.is-active` 浅朱砂底 + `aria-current`，序号位播放中显示 `♪`，右侧三条均衡动画 `.music-item-eq`；嵌套子目录显示 `.music-item-sub`）。
+- 播放逻辑（`app.js` 宠物音乐盒段）：
+  - `<audio id="music-audio" preload="metadata">` + `URL.createObjectURL(file)`；换文件夹前 `revokeObjectURL` 旧列表。
+  - 只保留 `AUDIO_EXT = /\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|webm)$/i` 且忽略 `.` / `._` 开头文件；按相对路径 `localeCompare(..., 'zh-Hans', { numeric: true })` 排序；文件夹为空 toast「这个文件夹里没有可播放的音乐文件」。
+  - 选完文件夹自动播放第一首（失败则保持暂停）；`ended` 时多于一首自动下一首，单首回到开头；播放错误 toast「无法播放：曲名」；`NotAllowedError` toast 提示点播放键。
+  - 关闭弹窗只隐藏 `.modal`，不暂停 `<audio>`；再次点宠物打开显示当前曲目与暂停/播放实态。
+  - `syncMusicState()` 同时更新播放图标、封面旋转、宠物 `.pet--playing`、静音图标、列表高亮与均衡条。
+- 响应式 ≤720px：`.music-playlist { max-height: 32vh; }`、`.music-volume { flex-basis: 104px; }`；弹窗本体居中不抽屉化。
 
 ## 响应式与可访问性
 

@@ -14,6 +14,14 @@
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-5.8 7-5.8s6.4 2 7 5.8"/></svg>'
   const ICON_GROUP =
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.5 19.5c.5-3.2 3-5 6.5-5s6 1.8 6.5 5"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.9c2 .5 3.3 2 3.6 4.6"/></svg>'
+  const ICON_PLAY =
+    '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8 19.5 12 7.5 19.2V4.8Z"/></svg>'
+  const ICON_PAUSE =
+    '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>'
+  const ICON_VOLUME =
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>'
+  const ICON_MUTE =
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m16 9.5 5 5"/><path d="m21 9.5-5 5"/></svg>'
 
   const state = {
     session: null,
@@ -903,11 +911,213 @@
     reader.readAsDataURL(file)
   })
 
+  /* ---------- 宠物音乐盒 ---------- */
+  const music = { tracks: [], index: -1, folder: '', audio: null }
+  const AUDIO_EXT = /\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|webm)$/i
+
+  function fmtMusicTime(sec) {
+    if (!isFinite(sec) || sec < 0) return '0:00'
+    const s = Math.floor(sec)
+    return Math.floor(s / 60) + ':' + pad(s % 60)
+  }
+
+  function musicTrackSub(track) {
+    const parts = track.path.split('/')
+    return parts.length > 2 ? parts.slice(1, -1).join('/') : ''
+  }
+
+  function renderMusicNow() {
+    const track = music.tracks[music.index]
+    const audio = music.audio
+    if (!audio) return
+    $('#music-count').textContent = music.tracks.length + ' 首'
+    $('#music-folder-name').textContent = music.folder || '未选择文件夹'
+    $('#music-track-name').textContent = track ? track.title : '还没有播放音乐'
+    $('#music-track-meta').textContent = track
+      ? (musicTrackSub(track) || music.folder || track.path)
+      : '加载本地音乐文件夹，边看日历边听歌'
+    $('#music-cur').textContent = fmtMusicTime(track ? audio.currentTime : 0)
+    $('#music-dur').textContent = track ? fmtMusicTime(audio.duration) : '0:00'
+    $('#music-seek').value = track && isFinite(audio.duration) && audio.duration > 0
+      ? String(Math.round((audio.currentTime / audio.duration) * 1000)) : '0'
+  }
+
+  function renderMusicList() {
+    const list = $('#music-playlist')
+    if (!list) return
+    if (!music.tracks.length) {
+      list.innerHTML = '<div class="music-empty"><b>还没有曲目</b><span>点上方「加载本地音乐文件夹」，选择电脑里的音乐目录即可播放（支持 mp3 / wav / m4a / flac / ogg 等格式）。</span></div>'
+      return
+    }
+    const playing = music.audio && !music.audio.paused
+    list.innerHTML = music.tracks.map((t, i) => {
+      const sub = musicTrackSub(t)
+      const active = i === music.index
+      return '<button type="button" class="music-item' + (active ? ' is-active' : '') + '" data-track="' + i + '"' + (active ? ' aria-current="true"' : '') + '>' +
+        '<span class="music-item-idx">' + (active && playing ? '♪' : i + 1) + '</span>' +
+        '<span class="music-item-main"><span class="music-item-title">' + esc(t.title) + '</span>' +
+        (sub ? '<span class="music-item-sub">' + esc(sub) + '</span>' : '') + '</span>' +
+        (active && playing ? '<span class="music-item-eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '') +
+        '</button>'
+    }).join('')
+  }
+
+  function syncMusicState() {
+    const audio = music.audio
+    if (!audio) return
+    const playing = !audio.paused && music.index >= 0
+    const playBtn = $('#music-play')
+    playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY
+    playBtn.setAttribute('aria-label', playing ? '暂停' : '播放')
+    playBtn.title = playing ? '暂停' : '播放'
+    $('#music-cover').classList.toggle('is-spinning', playing)
+    $('#pet').classList.toggle('pet--playing', playing)
+    const silent = audio.muted || audio.volume === 0
+    $('#music-mute').innerHTML = silent ? ICON_MUTE : ICON_VOLUME
+    $('#music-mute').setAttribute('aria-label', audio.muted ? '取消静音' : '静音')
+    $('#music-mute').title = audio.muted ? '取消静音' : '静音'
+    renderMusicList()
+  }
+
+  function loadMusicFiles(fileList) {
+    const audioFiles = fileList.filter((f) => AUDIO_EXT.test(f.name) && !f.name.startsWith('.') && !f.name.startsWith('._'))
+    if (!audioFiles.length) { toast('这个文件夹里没有可播放的音乐文件'); return }
+    audioFiles.sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, 'zh-Hans', { numeric: true, sensitivity: 'base' }))
+    music.tracks.forEach((t) => URL.revokeObjectURL(t.url))
+    music.folder = (audioFiles[0].webkitRelativePath || '').split('/')[0] || '本地音乐'
+    music.tracks = audioFiles.map((f) => ({
+      title: f.name.replace(/\.[^.]+$/, ''),
+      path: f.webkitRelativePath || f.name,
+      url: URL.createObjectURL(f),
+    }))
+    music.index = -1
+    const audio = music.audio
+    audio.pause()
+    audio.removeAttribute('src')
+    audio.load()
+    renderMusicNow()
+    syncMusicState()
+    toast('已载入 ' + music.tracks.length + ' 首音乐')
+    loadMusicTrack(0, true)
+  }
+
+  function playMusicAudio() {
+    const p = music.audio.play()
+    if (p && typeof p.catch === 'function') {
+      p.catch((error) => {
+        syncMusicState()
+        if (error && error.name === 'NotAllowedError') toast('浏览器未允许自动播放，点播放键开始播放')
+      })
+    }
+    syncMusicState()
+  }
+
+  function loadMusicTrack(index, play) {
+    const n = music.tracks.length
+    if (!n) return
+    music.index = ((index % n) + n) % n
+    const audio = music.audio
+    audio.src = music.tracks[music.index].url
+    renderMusicNow()
+    if (play) playMusicAudio()
+    else syncMusicState()
+  }
+
+  function toggleMusicPlay() {
+    const audio = music.audio
+    if (!music.tracks.length) { $('#music-folder').click(); return }
+    if (music.index < 0) { loadMusicTrack(0, true); return }
+    if (audio.paused) playMusicAudio()
+    else audio.pause()
+  }
+
+  function stepMusic(dir, forcePlay) {
+    if (!music.tracks.length) return
+    const shouldPlay = forcePlay === true || !music.audio.paused || music.index < 0
+    loadMusicTrack(music.index + dir, shouldPlay)
+  }
+
+  function openMusicPlayer() {
+    closeCalMenu()
+    $('#music-modal').hidden = false
+    renderMusicNow()
+    syncMusicState()
+  }
+
+  function initMusicPlayer() {
+    const audio = $('#music-audio')
+    music.audio = audio
+    const savedVol = localStorage.getItem('xiyue_music_vol')
+    const vol = savedVol !== null && isFinite(Number(savedVol)) ? Math.max(0, Math.min(1, Number(savedVol))) : 0.8
+    audio.volume = vol
+    $('#music-vol').value = String(vol)
+
+    $('#music-folder').addEventListener('change', (e) => {
+      loadMusicFiles(Array.prototype.slice.call(e.target.files || []))
+      e.target.value = ''
+    })
+    $('#music-play').addEventListener('click', toggleMusicPlay)
+    $('#music-prev').addEventListener('click', () => stepMusic(-1))
+    $('#music-next').addEventListener('click', () => stepMusic(1))
+    $('#music-mute').addEventListener('click', () => {
+      audio.muted = !audio.muted
+      syncMusicState()
+    })
+    $('#music-vol').addEventListener('input', (e) => {
+      const v = Math.max(0, Math.min(1, Number(e.target.value)))
+      audio.volume = v
+      audio.muted = false
+      localStorage.setItem('xiyue_music_vol', String(v))
+      syncMusicState()
+    })
+
+    let seeking = false
+    $('#music-seek').addEventListener('pointerdown', () => { seeking = true })
+    window.addEventListener('pointerup', () => { seeking = false })
+    $('#music-seek').addEventListener('input', (e) => {
+      if (!isFinite(audio.duration) || audio.duration <= 0) return
+      const t = (Number(e.target.value) / 1000) * audio.duration
+      audio.currentTime = t
+      $('#music-cur').textContent = fmtMusicTime(t)
+    })
+    $('#music-playlist').addEventListener('click', (e) => {
+      const item = e.target.closest('[data-track]')
+      if (!item) return
+      loadMusicTrack(Number(item.dataset.track), true)
+    })
+
+    const onMeta = () => renderMusicNow()
+    audio.addEventListener('loadedmetadata', onMeta)
+    audio.addEventListener('durationchange', onMeta)
+    audio.addEventListener('timeupdate', () => {
+      if (seeking) return
+      if (!isFinite(audio.duration) || audio.duration <= 0) return
+      $('#music-seek').value = String(Math.round((audio.currentTime / audio.duration) * 1000))
+      $('#music-cur').textContent = fmtMusicTime(audio.currentTime)
+    })
+    audio.addEventListener('play', syncMusicState)
+    audio.addEventListener('pause', syncMusicState)
+    audio.addEventListener('ended', () => {
+      if (music.tracks.length > 1) stepMusic(1, true)
+      else {
+        audio.currentTime = 0
+        syncMusicState()
+        renderMusicNow()
+      }
+    })
+    audio.addEventListener('error', () => {
+      if (music.index < 0) return
+      const t = music.tracks[music.index]
+      if (t) toast('无法播放：' + t.title)
+      syncMusicState()
+    })
+    renderMusicNow()
+    syncMusicState()
+  }
+
   /* ---------- 宠物互动 ---------- */
   function initPet() {
     const pet = $('#pet')
-    const bubble = $('#pet-bubble')
-    const lines = ['今天也要元气满满 ✦', '记得喝口水哦', '有重要的事吗？', '我会陪着你的', '点点日历安排今天吧']
     let blinkTimer = setInterval(() => {
       pet.classList.add('pet--blink')
       setTimeout(() => pet.classList.remove('pet--blink'), 300)
@@ -917,10 +1127,11 @@
     pet.addEventListener('click', (e) => {
       if (pet.dataset.dragged === '1') { pet.dataset.dragged = '0'; return }
       pet.classList.remove('pet--hop'); void pet.offsetWidth; pet.classList.add('pet--hop')
-      bubble.textContent = lines[Math.floor(Math.random() * lines.length)]
-      bubble.hidden = false
-      setTimeout(() => { bubble.hidden = true }, 2000)
+      openMusicPlayer()
       e.stopPropagation()
+    })
+    pet.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pet.click() }
     })
 
     // 拖拽换位置（仅在 hero 区域内）
@@ -1081,6 +1292,7 @@
   /* ---------- 启动 ---------- */
   async function boot() {
     bindEvents()
+    initMusicPlayer()
     initPet()
     startHeroClock()
     await initSession()
