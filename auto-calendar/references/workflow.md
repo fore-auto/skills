@@ -67,7 +67,7 @@ cd <目标目录> && python3 -m http.server <端口> --bind 127.0.0.1
 
 ## P6 · 发布
 
-见 `cloud-service.md` 发布段。产出：shareLink + 应用卡片。核对 `nextRunAt` 以外的都是即时项；发布后浏览器打开线上链接复验首屏。
+见 `cloud-service.md` 发布段。产出：shareLink + 应用卡片。核对 `nextRunAt` 以外的都是即时项；发布后浏览器打开线上链接复验首屏。**每次改完 JS/CSS 发布前先递增 `index.html` 中本地资源的 `?v=` 版本号**（如 `20261216b`），否则旧 `cloud.js` 被浏览器缓存会导致 `Cloud.xxx is not a function`。
 
 ## P7 · 定时助手
 
