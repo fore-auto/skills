@@ -20,6 +20,7 @@ LAYOUT = {
     'cloud.js': 'assets/cloud.js',
     'app.js': 'assets/app.js',
     'almanac.js': 'assets/almanac.js',
+    'lunar.js': 'assets/lunar.js',
     'workbuddy-cloud-sdk.js': 'assets/workbuddy-cloud-sdk.js',
 }
 

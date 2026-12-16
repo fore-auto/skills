@@ -26,6 +26,7 @@
 | hero_image_url | TEXT | HERO 图：预设键 / 图片 URL / data URL |
 | view_mode | TEXT NOT NULL DEFAULT 'month' | year / month / detail |
 | pet_enabled | BOOLEAN NOT NULL DEFAULT true | 宠物显隐 |
+| show_lunar | BOOLEAN NOT NULL DEFAULT true | 农历显隐（设置开关） |
 | updated_at | TIMESTAMPTZ NOT NULL DEFAULT now() | 时间戳 |
 
 ## 建库五步（顺序不可换）
@@ -37,7 +38,12 @@
 CREATE TABLE todos (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, owner_id TEXT NOT NULL DEFAULT auth.uid(), title TEXT NOT NULL, priority TEXT NOT NULL DEFAULT 'medium', todo_date DATE NOT NULL DEFAULT CURRENT_DATE, status TEXT NOT NULL DEFAULT 'pending', reminder_at TIMESTAMPTZ, note TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())
 ```
 ```sql
-CREATE TABLE settings (owner_id TEXT PRIMARY KEY DEFAULT auth.uid(), hero_image_url TEXT, view_mode TEXT NOT NULL DEFAULT 'month', pet_enabled BOOLEAN NOT NULL DEFAULT true, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())
+CREATE TABLE settings (owner_id TEXT PRIMARY KEY DEFAULT auth.uid(), hero_image_url TEXT, view_mode TEXT NOT NULL DEFAULT 'month', pet_enabled BOOLEAN NOT NULL DEFAULT true, show_lunar BOOLEAN NOT NULL DEFAULT true, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())
+```
+
+旧项目升级（已有 settings 表）补字段，幂等：
+```sql
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS show_lunar BOOLEAN NOT NULL DEFAULT true
 ```
 
 **2. 索引**（可选但推荐）：

@@ -58,7 +58,7 @@ compatibility:
 | 圆角/阴影 | 卡片 20px、弹窗 22–24px、日期格 12px、按钮 10px、胶囊 999px；阴影克制 + 内高光 | 同上 |
 | 语义色 | 主色朱砂 `#e53e3e`、节气青 `#2f8f79`、中等优先级琥珀 `#d9942a`、次要/完成绿 `#3a9a72` | 同上 |
 | HERO | **默认内置 SVG 日出远山场景，不生成图片**；三档渐变预设 晨光/青岚/暮云；URL/上传图经 canvas 压 1600px jpeg .78 存 data URL，叠浅色遮罩保可读；大标题只放年月日，**星期独立成行**（`.hero-week`），旁置磨砂胶囊实时时钟 `HH:mm` + 朱砂秒（整秒对齐跳秒、回前台校准、跨天同步） | `index.html` `.hero-art` / `.hero-when`、`app.js` `HERO_PRESETS` / `startHeroClock` |
-| 节假日/节气 | 内置 2025–2027 国务院放假（休/班）+ 24 节气（`almanac.js`）；月/详格右上角标 + 标签，年视图 mini 色点/色字，HERO 胶囊显示今日或下一节气；未收录年份按普通日显示 | `assets/almanac.js` |
+| 节假日/节气/农历 | 内置 2025–2027 国务院放假（休/班）+ 24 节气（`almanac.js`）+ 1900–2050 农历（`lunar.js`，逐月大小月事实表）；月/详格：日期号下小字农历（初一显示月名如「冬月」，其余如「初八」）+ 右上角标 + 节日/节气标签；年视图 mini 色点/色字；HERO 胶囊显示今日或下一节气；TODO 弹窗加「农历X月X日」chip；**设置齿轮可关「农历」显示**（`settings.show_lunar`，关后日期格与弹窗都隐藏） | `assets/almanac.js`、`assets/lunar.js`、`app.js` `lunarEnabled()` |
 | TODO 弹窗 | `.day-card`：墨色→朱砂渐变大日期 + 进度条；任务卡按优先级左边框着色、自定义勾选框；输入聚焦**只提亮 + 柔和暖边，绝不出现整圈描边/ring**（全局 `:focus-visible` 排除 `input`） | `assets/styles.css` 弹窗节 |
 | 桌面宠物 | 奶白小猫 SVG（墨色描边 + 腮红 + 朱砂项圈 + 金铃铛），互动四元组：定时眨眼 / 点击气泡 / 拖拽换位；`reduced-motion` 静态；`settings.pet_enabled` 控制显隐 | `index.html` `#pet`、`app.js`、`styles.css` |
 | 数据 | `todos` + `settings` 两表，`owner_id TEXT DEFAULT auth.uid()`，RLS owner-only 8 条；读写全走云 SDK | `assets/cloud.js`、`references/schema.md` |
@@ -96,7 +96,7 @@ python3 scripts/init_project.py <目标目录> \
 |---|---|
 | `index.html` | 根目录 |
 | `config.js` | 根目录 `config.js`（写入云端四值） |
-| `app.js`、`cloud.js`、`almanac.js`、`styles.css` | `assets/` |
+| `app.js`、`cloud.js`、`almanac.js`、`lunar.js`、`styles.css` | `assets/` |
 | `workbuddy-cloud-sdk.js` | `assets/`（本地 SDK，勿改） |
 
 脚本只做三件事：按映射还原目录结构、把占位符替换成真实云端配置、把品牌名写入标题与文案。业务逻辑集中在 `assets/app.js`，表字段集中在 `assets/cloud.js`，改需求优先动这两处。
@@ -133,6 +133,7 @@ python3 scripts/init_project.py <目标目录> \
 | HERO 背景 | 页面右上角设置齿轮；`index.html` 的 `.hero-art` SVG、`app.js` 的 `HERO_PRESETS` | 即时可切 默认/晨光/青岚/暮云、填图片 URL、上传图片；想换插画改 SVG 或再加一个预设键 |
 | 品牌名 / 文案 | `index.html` 的 `<title>`、`.brand-name`、`.brand-sub`、问候语 | 批量换默认名可重跑 `init_project.py --name "新名字"` |
 | 节假日 / 节气 | `assets/almanac.js` | 按现有 2025–2027 条目格式追加新年份的 `OFF_RANGES / WORKDAYS / FESTIVALS / TERMS`，未收录年份自动按普通日显示 |
+| 农历 | `assets/lunar.js`；设置齿轮「农历」开关（`settings.show_lunar`） | 1900–2050 逐月大小月事实表，超范围自动不显示；要扩展年份重算 `YEAR_CODES`；开关只影响展示不删数据 |
 | TODO 字段 / 视图默认值 | `references/schema.md` DDL + `assets/cloud.js` 字段映射 + `app.js` 渲染；设置里的「默认视图」 | 加字段三处一起改；默认视图落 `settings.view_mode` |
 | 桌面宠物 | `index.html` `#pet` SVG、`app.js` 气泡文案、`styles.css` 动画 | 设置齿轮可关显隐；默认关闭把 `settings.pet_enabled` 置 false |
 | 定时助手 | automation 的 rrule 与 prompt（见 `references/automation.md`） | 改触发时间或提醒策略（提前量、是否只提醒 important）时同步改 prompt |

@@ -34,11 +34,18 @@
 - 年视图 mini 格：假期 `is-off` 淡红底、节日 `is-festival` 红字加粗、调休 `is-work` 变灰；`title` 提示日期 + 节日/节气 + 假期属性。
 - HERO 日期下 `hero-almanac` 胶囊：今天有节日/节气显示「今日 · 冬至」，否则显示「下一节气 · 冬至 · 12 月 22 日 · 还有 7 天」。
 
+## 农历（`assets/lunar.js`）
+
+- 数据：1900–2050 各农历年闰月与逐月大小月（29/30 天）事实表，`YEAR_CODES` 按年编码（低 4 位闰月、bit4 闰月是否 30 天、bit 5–16 正月–腊月是否 30 天）；基准 1900 正月初一 = 公历 1900-01-31；超出范围返回 `null`，按普通日期展示。
+- API：`Lunar.forDate('YYYY-MM-DD') → { year, month, day, leap, monthName, dayName, short, full } | null`；`short` 用于日期格（初一显示「冬月」等月名，其余「初八」），`full` 用于弹窗（「农历冬月初八」）。
+- 展示：月简/详格在 `.cell-top` 下加 `.cell-lunar`（10.5px / 600 / `--ink-3`，今日格 `--accent-ink`，移动端 8.5px），与节日/节气标签并存；日期 TODO 弹窗在 `.day-almanac` 末尾追加 `.al-chip--lunar`（中性玻璃胶囊）。
+- 开关：设置弹窗「农历」switch（`#setting-lunar`，默认开）→ `settings.show_lunar` 存云端；`applySettings()` 同步 `body.hide-lunar`，`lunarEnabled()` 控制渲染输出（双保险：关后日期格与弹窗均不显示）；`saveSettings()` 将 `show_lunar` 写入 upsert。
+
 ## 三视图
 
 | 视图 | 关键实现 |
 |---|---|
-| 月简（默认） | 7 列 grid（gap 6px），起始补上月、末尾补下月至整周；每格半透明暖白玻璃 `rgba(250,248,243,.46)` + 白色细边、min-height 86px；日期号 + 休/班角标 + 节日/节气标签 + 底部圆点（high 红 / medium 琥珀 / low 绿）；今日近白玻璃底 + 1.5px 朱砂内描边 + 淡红投影 |
+| 月简（默认） | 7 列 grid（gap 6px），起始补上月、末尾补下月至整周；每格半透明暖白玻璃 `rgba(250,248,243,.46)` + 白色细边、min-height 86px；日期号 + 小字农历 + 休/班角标 + 节日/节气标签 + 底部圆点（high 红 / medium 琥珀 / low 绿）；今日近白玻璃底 + 1.5px 朱砂内描边 + 淡红投影 |
 | 月详细 | 同月网格但格子 min-height 126px；有 TODO 显示前 2 条白底小条目（左边框按优先级着色、done 加删除线），超出显示 `+N 项` |
 | 年 | 12 个 mini-month（4 列，白底 1px 描边卡），每卡 7 列 mini 格；今日朱砂实心圆、假期淡红底、节日红字、调休灰字；有 TODO 底部琥珀圆点、有 high 变红点、今日上白点 |
 
@@ -48,7 +55,7 @@
 
 结构（`.day-card`，独立于普通 `.modal-card`）：
 
-- 头部 `.day-head`：左侧大号渐变日期数字 `.day-num`（墨色到朱砂渐变，54px）+ 标题「YYYY 年 M 月 · 周X · 今天」+ 节日/节气/假期 chips；右侧进度区（`N 项 · 完成 M` + 朱砂百分比 + 细进度条 `#eee8dd` 底、`#f07c5c→#e53e3e` 填充）。
+- 头部 `.day-head`：左侧大号渐变日期数字 `.day-num`（墨色到朱砂渐变，54px）+ 标题「YYYY 年 M 月 · 周X · 今天」+ 节日/节气/假期/农历 chips；右侧进度区（`N 项 · 完成 M` + 朱砂百分比 + 细进度条 `#eee8dd` 底、`#f07c5c→#e53e3e` 填充）。
 - 列表 `.todo-list`（max-height 40vh 可滚动）：每条白底暖灰卡片 `#faf8f3` + 1px `#f0ebe1` 描边 + 3px 左边框按优先级着色（红/琥珀/绿）；自定义勾选框（原生 input 透明覆盖 + `.todo-box` 勾选态朱砂底白勾）；优先级徽章同色系浅底深字 pill；删除按钮 hover 全亮、hover 淡红底。
 - 排序：未完成在前、已完成在后，组内按 high→medium→low；已完成行左边框转灰、文字删除线变浅。
 - 空态：浅红圆角图标 + 文案；未登录态给出「去登录」按钮直接切登录弹窗。
@@ -57,7 +64,7 @@
 
 ## 设置弹窗
 
-右上角圆形齿轮（hover 旋转 60°）。内容：HERO 按钮组「默认 / 晨光 / 青岚 / 暮云」+ URL 输入 + 上传 + 默认视图下拉 + 宠物开关 + 保存/退出登录。保存到 settings 表（upsert），未登录只改本地不写云端；预设切换即时预览。
+右上角圆形齿轮（hover 旋转 60°）。内容：HERO 按钮组「默认 / 晨光 / 青岚 / 暮云」+ URL 输入 + 上传 + 默认视图下拉 + 桌面宠物开关 + **农历开关** + 保存/退出登录。保存到 settings 表（upsert，含 `show_lunar`），未登录只改本地不写云端；预设切换即时预览。
 
 ## 桌面宠物（复用 auto-pet 的 L2 轻量路线）
 

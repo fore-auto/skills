@@ -41,7 +41,7 @@ python3 scripts/init_project.py <目标目录> --name "<应用名>" \
   --oauth-relay <publicConfig.oauthRelayBaseUrl>
 ```
 
-铺完 `node --check` 四个 JS（config.js / cloud.js / almanac.js / app.js），全过才进 P5。列出文件清单、grep 四个云端配置值确认写入。
+铺完 `node --check` 五个 JS（config.js / cloud.js / almanac.js / lunar.js / app.js），全过才进 P5。列出文件清单、grep 四个云端配置值确认写入。
 
 ## P5 · 本地验证
 
@@ -53,10 +53,10 @@ cd <目标目录> && python3 -m http.server <端口> --bind 127.0.0.1
 | 检查项 | 通过标准 |
 |---|---|
 | 首屏 | 品牌栏 + HERO 日期（仅年月日）+ 星期独立行 + 实时时钟跳秒（秒为朱砂色）+ 问候 + 右上角设置齿轮 + 登录按钮；暖白磨砂玻璃底（磨砂面板模糊 + `body::after` 细颗粒）+ 日出远山 SVG 场景 + 字重偏粗（正文 500 / 标题 800） |
-| 月视图 | 7 列网格、今日白底朱砂描边、周末列红色、节日/节气/休班标签正常 |
+| 月视图 | 7 列网格、今日白底朱砂描边、周末列红色、节日/节气/休班标签正常、日期号下小字农历（初一为月名）正常 |
 | 年视图 | 12 个 mini 月卡、有 TODO 的日期有圆点标记、今日朱砂圆 |
 | 详视图 | 格子加高（有数据时显示条目、优先级左边框色） |
-| 设置弹窗 | 四个 HERO 选项（默认/晨光/青岚/暮云）、URL 输入、上传、默认视图、宠物开关、保存/退出 |
+| 设置弹窗 | 四个 HERO 选项（默认/晨光/青岚/暮云）、URL 输入、上传、默认视图、宠物开关、**农历开关**、保存/退出；关农历保存后日期格与弹窗农历隐藏 |
 | 宠物 | 右下角奶白小猫 SVG、点击气泡、可拖拽、reduced-motion 下静态 |
 | TODO 弹窗 | 未登录提示「请先登录」；登录后有列表/勾选/删除/新增（内容+优先级）；**输入聚焦时只有提亮 + 柔和暖边，无整圈描边/ring** |
 | 空态 | 未登录时底部提示「登录后即可记录 TODO」 |
@@ -78,7 +78,7 @@ cd <目标目录> && python3 -m http.server <端口> --bind 127.0.0.1
 1. 主题主色 / 磨砂强弱 → `assets/styles.css` 的 `:root` 与 `backdrop-filter`
 2. HERO 背景 → 设置齿轮（预设 / URL / 上传）或换 `.hero-art` SVG、`HERO_PRESETS`
 3. 品牌名与文案 → `index.html` 标题 / 品牌栏 / 问候语；或重跑 `init_project.py --name`
-4. 节假日与节气 → `assets/almanac.js` 追加新年份
+4. 节假日与节气 → `assets/almanac.js` 追加新年份；农历开关 → 设置齿轮 / `assets/lunar.js` / `settings.show_lunar`
 5. TODO 字段与默认视图 → DDL + `assets/cloud.js` + `app.js`（三处同改）
 6. 桌面宠物 → SVG / 气泡文案 / 动画；设置可关
 7. 定时助手 → automation rrule 与 prompt

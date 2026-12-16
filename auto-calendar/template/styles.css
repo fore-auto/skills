@@ -289,6 +289,12 @@ button:focus-visible, select:focus-visible, label:focus-within {
 .cell-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
 .cell-num { font-size: 14.5px; font-weight: 700; line-height: 1.2; font-feature-settings: "tnum"; }
 .cell.is-today .cell-num { color: var(--accent); font-weight: 800; }
+.cell-lunar {
+  margin-top: 2px; font-size: 10.5px; font-weight: 600; line-height: 1.15;
+  color: var(--ink-3); letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cell.is-today .cell-lunar { color: var(--accent-ink); }
+.hide-lunar .cell-lunar, .hide-lunar .al-chip--lunar { display: none; }
 .cell-badge {
   flex: none; font-size: 9.5px; font-weight: 800; line-height: 1; padding: 3px 4px; border-radius: 4px;
 }
@@ -423,6 +429,7 @@ button:focus-visible, select:focus-visible, label:focus-within {
 .al-chip--term { color: var(--jade); background: var(--jade-soft); border-color: #cfe6de; }
 .al-chip--off { color: #9a6412; background: var(--amber-soft); border-color: #f0dfbd; }
 .al-chip--work { color: var(--ink-2); background: rgba(241, 236, 227, 0.8); border-color: rgba(255, 255, 255, 0.7); }
+.al-chip--lunar { color: var(--ink-2); background: rgba(255, 255, 255, 0.55); border-color: rgba(255, 255, 255, 0.82); }
 
 .day-stat { flex: none; width: 146px; margin-right: 36px; padding-top: 4px; }
 .day-stat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 7px; }
@@ -621,6 +628,7 @@ input::placeholder { color: var(--ink-3); font-weight: 500; opacity: 1; }
   .month-grid, .week-head { gap: 4px; }
   .cell { min-height: 64px; padding: 5px 6px; border-radius: 9px; }
   .cell-num { font-size: 13px; }
+  .cell-lunar { font-size: 8.5px; margin-top: 1px; }
   .cell-almanac { font-size: 9px; max-height: 12px; gap: 2px; }
   .cell-tag { padding: 0 2px; }
   .cell-badge { font-size: 8px; padding: 2px 3px; }

@@ -8,12 +8,13 @@
   const PRIORITY = { high: '重要', medium: '一般', low: '次要' }
   const ALMANAC_EMPTY = { festival: '', term: '', off: false, work: false }
   const Almanac = window.Almanac || { forDate: () => ALMANAC_EMPTY, upcoming: () => null }
+  const Lunar = window.Lunar || { forDate: () => null }
 
   const state = {
     session: null,
     uid: null,
     todos: [],
-    settings: { hero_image_url: '', view_mode: 'month', pet_enabled: true },
+    settings: { hero_image_url: '', view_mode: 'month', pet_enabled: true, show_lunar: true },
     view: 'month',
     cursor: new Date(),
     selectedDate: null,
@@ -27,6 +28,7 @@
     mist: 'linear-gradient(135deg,#eef3ec 0%,#d9e6db 50%,#bcd4c7 100%)',
     dusk: 'linear-gradient(135deg,#f5e9ec 0%,#e5d1da 50%,#cbb3c8 100%)',
   }
+  const lunarEnabled = () => state.settings.show_lunar !== false
 
   /* ---------- 工具 ---------- */
   const pad = (n) => String(n).padStart(2, '0')
@@ -128,6 +130,8 @@
     applyHeroBackground(state.settings.hero_image_url || '')
     // 宠物
     $('#pet').hidden = state.settings.pet_enabled === false
+    // 农历
+    document.body.classList.toggle('hide-lunar', state.settings.show_lunar === false)
     // 视图
     $$('.tab').forEach((t) => t.classList.toggle('is-active', t.dataset.view === state.view))
     syncSettingInputs()
@@ -140,6 +144,7 @@
     $('#hero-url').value = preset === 'custom' ? url : ''
     $('#setting-view').value = state.view
     $('#setting-pet').checked = state.settings.pet_enabled !== false
+    $('#setting-lunar').checked = state.settings.show_lunar !== false
   }
 
   /* ---------- 节假日 / 节气展示 ---------- */
@@ -157,6 +162,8 @@
     if (a.term && a.term !== a.festival) chips.push('<span class="al-chip al-chip--term">' + esc(a.term) + '</span>')
     if (a.off) chips.push('<span class="al-chip al-chip--off">假期</span>')
     else if (a.work) chips.push('<span class="al-chip al-chip--work">调休上班</span>')
+    const l = lunarEnabled() ? Lunar.forDate(dateStr) : null
+    if (l) chips.push('<span class="al-chip al-chip--lunar">' + esc(l.full) + '</span>')
     return chips.join('')
   }
 
@@ -283,6 +290,9 @@
     if (info.off) inner += '<span class="cell-badge off">休</span>'
     else if (info.work) inner += '<span class="cell-badge work">班</span>'
     inner += '</div>'
+
+    const lunar = lunarEnabled() ? Lunar.forDate(ds) : null
+    if (lunar) inner += '<div class="cell-lunar">' + esc(lunar.short) + '</div>'
 
     const tags = almanacTags(info)
     if (tags) inner += '<div class="cell-almanac">' + tags + '</div>'
@@ -470,6 +480,7 @@
     state.settings.hero_image_url = heroUrl || (preset ? preset.dataset.hero : 'default')
     state.settings.view_mode = $('#setting-view').value
     state.settings.pet_enabled = $('#setting-pet').checked
+    state.settings.show_lunar = $('#setting-lunar').checked
     state.view = state.settings.view_mode
     applySettings()
     if (state.uid) {
@@ -478,6 +489,7 @@
           hero_image_url: state.settings.hero_image_url,
           view_mode: state.settings.view_mode,
           pet_enabled: state.settings.pet_enabled,
+          show_lunar: state.settings.show_lunar,
         })
       } catch (error) { toast('设置未保存到云端：' + error.message) }
     }
