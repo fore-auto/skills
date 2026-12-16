@@ -1,4 +1,4 @@
-# 汐玥日历 · 云服务 · SDK · 发布链路
+# 日历应用 · 云服务 · SDK · 发布链路
 
 ## 激活（workbuddy_cloud_service）
 

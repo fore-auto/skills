@@ -282,7 +282,7 @@
     },
     {
       "name": "auto-calendar",
-      "displayName": "汐玥日历",
+      "displayName": "日历应用",
       "description": "在 WorkBuddy Cloud 搭一个带 TODO 的日历：年/月简/月详细三视图、点日期弹 TODO（内容+优先级）、小组共享日历（创建/邀请码加入/查看所有成员 TODO）、暖白磨砂玻璃 HERO 与可拖拽桌面宠物；再挂每天定时行程助手，重要事项自主创建一次性提前提醒并回写状态。",
       "path": "auto-calendar/",
       "category": "web",

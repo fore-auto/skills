@@ -1,10 +1,10 @@
 ---
 name: auto-calendar
 slug: calendar
-displayName: 汐玥日历
-display_name: 汐玥日历
-display_name_en: Xiyue Calendar
-description: "汐玥日历 · 全栈日历应用创建器（fore.vip）。在 WorkBuddy Cloud 上从零搭一个带 TODO 的日历：年/月简/月详细三种视图、点日期弹 TODO（内容+优先级）、暖白磨砂玻璃编辑风 HERO（内置 SVG 场景 / 渐变预设 / 图片可替换）、节假日与二十四节气、小组共享日历（创建小组 / 邀请码加入 / 查看所有成员 TODO）、可拖拽桌面小宠物与互动特效；再挂一个每天定时检查当天 TODO 的行程助手，重要事项自主创建一次性提前提醒并回写状态。数据库/登录托管在 WorkBuddy Cloud，定时任务用平台 automation。当用户说「做个日历应用 / 日历 TODO / 日程管理应用 / 带提醒的日历 / 小组共享日历 / 桌面宠物日历」时使用。"
+displayName: 日历应用
+display_name: 日历应用
+display_name_en: Calendar App
+description: "日历应用 · 全栈日历应用创建器（fore.vip）。在 WorkBuddy Cloud 上从零搭一个带 TODO 的日历：年/月简/月详细三种视图、点日期弹 TODO（内容+优先级）、暖白磨砂玻璃编辑风 HERO（内置 SVG 场景 / 渐变预设 / 图片可替换）、节假日与二十四节气、小组共享日历（创建小组 / 邀请码加入 / 查看所有成员 TODO）、可拖拽桌面小宠物与互动特效；再挂一个每天定时检查当天 TODO 的行程助手，重要事项自主创建一次性提前提醒并回写状态。数据库/登录托管在 WorkBuddy Cloud，定时任务用平台 automation。当用户说「做个日历应用 / 日历 TODO / 日程管理应用 / 带提醒的日历 / 小组共享日历 / 桌面宠物日历」时使用。"
 description_zh: "在 WorkBuddy Cloud 搭一个带桌面宠物与 HERO 的日历应用：三视图 + 点日期 TODO + 节假日节气 + 小组共享日历（邀请码加入、成员共享查看 TODO）+ 暖白磨砂玻璃界面；再配每天定时行程助手，重要事项自主提前提醒。沉淀自一次真实全栈跑通：云服务激活、建表 RLS、小组 RPC、发布、automation 全链路。"
 description_en: "Xiyue Calendar · full-stack calendar app builder (fore.vip). Build a TODO calendar on WorkBuddy Cloud with year/month/detailed views, day-click TODO popups (content + priority), holiday & solar-term markers, shared group calendars (create a group, join by invite code, view every member's TODOs), a warm frosted-glass editorial hero, and a draggable desktop pet, then attach a daily automation that reviews the day's TODOs and self-creates one-off reminders for high-priority items. Use when the user asks for a calendar app, calendar TODOs, a schedule manager, a shared team calendar, or a pet calendar."
 category: web
@@ -31,7 +31,7 @@ compatibility:
   - WorkBuddy
 ---
 
-# 汐玥日历 · 全栈日历应用创建器
+# 日历应用 · 全栈日历应用创建器
 
 一句话链路：**问两件事 → 开云服务建库 → 铺应用（HERO 背景可选生成）→ 本地验证发布 → 挂定时行程助手。**
 
