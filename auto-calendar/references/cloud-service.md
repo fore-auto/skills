@@ -1,10 +1,10 @@
-# 星野日历 · 云服务 · SDK · 发布链路
+# 汐玥日历 · 云服务 · SDK · 发布链路
 
 ## 激活（workbuddy_cloud_service）
 
 1. `action: "inspect"` 先看 session 已有应用。空 session → 直接 create；多个应用 → 用 AskUserQuestion 让用户选（选项带 applicationId），不擅自归属。
 2. `action: "activate"`：
-   - `applicationMode: "create"` → **必传 `domainPrefix`**（英文 slug，创建后不可改，如 `starry-calendar`），`appName`（≤10 字中文），`intent`（用户原话，不写技术词，如「日历 TODO 保存与行程提醒」）。
+   - `applicationMode: "create"` → **必传 `domainPrefix`**（英文 slug，创建后不可改，如 `xiyue-calendar`），`appName`（≤10 字中文），`intent`（用户原话，不写技术词，如「日历 TODO 保存与行程提醒」）。
    - 复用已有应用 → `applicationMode: "reuse"` + `applicationId`，不会重复弹确认。
    - 确认由可信 WorkBuddy UI 弹窗收集，**不用 AskUserQuestion 问「要不要开通」**；`declinedByUser` 是正常结果，停。
 3. 成功返回里取：`applicationId`（wbapp_ 前缀）、`publicConfig.{resourceId, endpoint, oauthRelayBaseUrl, publishableKey}`、`genieFilePath`。
@@ -30,8 +30,8 @@
 {
   "action": "deploy",
   "directory": "<目标目录>",
-  "appName": "星野日历",
-  "domainPrefix": "starry-calendar",
+  "appName": "汐玥日历",
+  "domainPrefix": "xiyue-calendar",
   "appId": "<激活时的 applicationId>",
   "language": "static",
   "userAskedToPublish": true
@@ -49,7 +49,7 @@ activate 会在工作区根写 `.<applicationId>.genie`。**必须补 `entryHtml
 
 ```
 appId: wbapp_xxx
-name: 星野日历
+name: 汐玥日历
 localDir: <目标目录>
 appType: web
 entryHtml: index.html
@@ -60,8 +60,8 @@ entryHtml: index.html
 ## 完成判据
 
 1. activate 成功且计费/供给状态正常。
-2. 两表 + RLS 就位，CRUD 往返通过、测试数据清零。
+2. 四表（todos / settings / groups / group_members）+ 4 个函数 + RLS 策略就位，个人与小组往返通过、测试数据清零。
 3. 前端 `createWorkBuddyCloud` 调用点 grep 全过、四个配置值都来自 publicConfig。
-4. 三视图 / TODO CRUD / 设置 / 宠物浏览器核对通过。
+4. 三视图 / TODO CRUD / 设置 / 宠物 / 小组下拉与共享 TODO 浏览器核对通过（含未登录拦截与成员只读他人 TODO）。
 5. 发布 verified、shareLink 可访问、`.genie` 的 entryHtml 已写。
 6. 报告里说清：开通了什么、集成了哪些模块、怎么验证、计费影响。

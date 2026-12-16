@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从模板初始化一个星野日历项目（铺文件 + 改品牌名 + 写云端配置）。
+"""从模板初始化一个汐玥日历项目（铺文件 + 改品牌名 + 写云端配置）。
 
 技能内的 template/ 是摊平存放的（平台只识别单层子目录），
 本脚本负责把它还原成目标项目的真实目录结构。
@@ -25,12 +25,12 @@ LAYOUT = {
 }
 
 TEXT_EXT = {'.html', '.js', '.css'}
-DEFAULT_NAME = '星野日历'
+DEFAULT_NAME = '汐玥日历'
 DEFAULT_OAUTH = 'https://www.workbuddy.cn/v2/as/genie-baas/oauth'
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description='初始化星野日历项目')
+    parser = argparse.ArgumentParser(description='初始化汐玥日历项目')
     parser.add_argument('target', help='目标目录（不存在会自动创建）')
     parser.add_argument('--name', default=DEFAULT_NAME, help=f'应用名，默认「{DEFAULT_NAME}」')
     parser.add_argument('--endpoint', default='', help='云端 endpoint，如 https://xxx.app.workbuddy.host')
@@ -82,7 +82,7 @@ def main() -> None:
     print(f'已初始化：{target}')
     print(f'已铺文件：{len(LAYOUT)} 个，改写内容 {changed} 个')
     print('下一步：')
-    print('  1. 按 references/schema.md 建两表 + GRANT + RLS + 8 条策略，并做 CRUD 往返验证')
+    print('  1. 按 references/schema.md 建四表（todos/settings/groups/group_members）+ 4 个函数 + GRANT + RLS 策略，并做个人/小组往返验证')
     if pending:
         print('  2. config.js 仍是占位符，需传 --endpoint / --resource-id / --publishable-key')
     else:

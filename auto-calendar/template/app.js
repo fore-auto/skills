@@ -1,4 +1,4 @@
-/* 星野日历 · 应用逻辑 */
+/* 汐玥日历 · 应用逻辑 */
 (() => {
   'use strict'
 
@@ -10,9 +10,20 @@
   const Almanac = window.Almanac || { forDate: () => ALMANAC_EMPTY, upcoming: () => null }
   const Lunar = window.Lunar || { forDate: () => null }
 
+  const ICON_PERSON =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-5.8 7-5.8s6.4 2 7 5.8"/></svg>'
+  const ICON_GROUP =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.5 19.5c.5-3.2 3-5 6.5-5s6 1.8 6.5 5"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.9c2 .5 3.3 2 3.6 4.6"/></svg>'
+
   const state = {
     session: null,
     uid: null,
+    displayName: '',
+    groups: [],
+    members: {},
+    currentGroupId: null,
+    renameId: null,
+    deleteId: null,
     todos: [],
     settings: { hero_image_url: '', view_mode: 'month', pet_enabled: true, show_lunar: true },
     view: 'month',
@@ -58,13 +69,26 @@
     renderAuth()
   }
 
+  function myName() {
+    const u = state.session && state.session.user
+    if (!u) return ''
+    const meta = u.user_metadata || {}
+    return String(u.name || meta.name || meta.full_name || u.email || '').trim()
+  }
+  function myShortName() {
+    const n = myName()
+    if (!n) return ''
+    if (n.includes('@')) return n.split('@')[0].slice(0, 14)
+    return n.slice(0, 14)
+  }
+
   function renderAuth() {
     const loginBtn = $('#login-btn')
     const avatar = $('#avatar-btn')
     if (state.uid) {
       loginBtn.hidden = true
       avatar.hidden = false
-      const name = (state.session && state.session.user && (state.session.user.name || state.session.user.email)) || '我'
+      const name = myName() || '我'
       avatar.textContent = String(name).trim().charAt(0).toUpperCase() || '我'
       $('#empty-hint').hidden = true
     } else {
@@ -75,6 +99,18 @@
   }
 
   /* ---------- 数据加载 ---------- */
+  const currentGroup = () => state.groups.find((g) => g.id === state.currentGroupId) || null
+  const isGroupOwner = () => {
+    const g = currentGroup()
+    return !!g && g.owner_id === state.uid
+  }
+  const groupMembers = (gid) => state.members[gid] || []
+  const memberLabel = (gid, userId) => {
+    if (userId === state.uid) return '我'
+    const m = groupMembers(gid).find((x) => x.user_id === userId)
+    return (m && m.display_name) || '成员'
+  }
+
   async function loadTodos() {
     if (!state.uid) { state.todos = []; return }
     try {
@@ -88,10 +124,37 @@
         const last = new Date(y, m + 1, 0)
         from = ymd(first); to = ymd(last)
       }
-      state.todos = await Cloud.listTodos(state.uid, from, to)
+      state.todos = await Cloud.listTodos(state.uid, from, to, state.currentGroupId)
     } catch (error) {
       state.todos = []
       toast('日程加载失败：' + (error.message || '请检查网络'))
+    }
+  }
+
+  async function loadGroups() {
+    if (!state.uid) {
+      state.groups = []
+      state.members = {}
+      state.currentGroupId = null
+      return
+    }
+    try {
+      const res = await Cloud.listGroups()
+      state.groups = res.groups || []
+      const map = {}
+      state.groups.forEach((g) => { map[g.id] = [] })
+      ;(res.members || []).forEach((m) => {
+        if (!map[m.group_id]) map[m.group_id] = []
+        map[m.group_id].push(m)
+      })
+      state.members = map
+      if (state.currentGroupId != null && !state.groups.some((g) => g.id === state.currentGroupId)) {
+        state.currentGroupId = null
+      }
+    } catch (error) {
+      state.groups = []
+      state.members = {}
+      toast('小组加载失败：' + (error.message || '请检查网络'))
     }
   }
 
@@ -145,6 +208,294 @@
     $('#setting-view').value = state.view
     $('#setting-pet').checked = state.settings.pet_enabled !== false
     $('#setting-lunar').checked = state.settings.show_lunar !== false
+  }
+
+  /* ---------- 日历范围切换（个人日历 / 小组日历） ---------- */
+  function requireLogin() {
+    if (state.uid) return true
+    toast('请先登录')
+    const login = $('#login-modal')
+    if (login) login.hidden = false
+    return false
+  }
+
+  function renderSwitcher() {
+    const g = currentGroup()
+    const wrap = $('#cal-switch')
+    if (!wrap) return
+    wrap.classList.toggle('is-group', !!g)
+    $('#cal-switch-ic').innerHTML = g ? ICON_GROUP : ICON_PERSON
+    $('#cal-switch-name').textContent = g ? g.name : '个人日历'
+    const meta = $('#cal-switch-meta')
+    meta.textContent = g ? groupMembers(g.id).length + ' 人' : ''
+    meta.hidden = !g
+    renderCalMenu()
+  }
+
+  function renderCalMenu() {
+    const menu = $('#cal-menu')
+    if (!menu) return
+    const rows = state.groups.map((g) => {
+      const active = g.id === state.currentGroupId
+      const owner = g.owner_id === state.uid
+      const count = groupMembers(g.id).length
+      const actions = owner
+        ? '<button type="button" data-gact="rename" data-gid="' + g.id + '">重命名</button>' +
+          '<button type="button" data-gact="invite" data-gid="' + g.id + '">邀请码</button>' +
+          '<button type="button" data-gact="delete" data-gid="' + g.id + '">删除</button>'
+        : '<button type="button" data-gact="invite" data-gid="' + g.id + '">邀请码</button>' +
+          '<button type="button" data-gact="leave" data-gid="' + g.id + '">退出小组</button>'
+      return (
+        '<div class="cal-group' + (active ? ' is-active' : '') + '" data-gid="' + g.id + '">' +
+          '<div class="cal-group-row">' +
+            '<button type="button" class="cal-menu-item cal-group-main" data-cal="group" data-gid="' + g.id + '" role="menuitem">' +
+              '<span class="cal-menu-ic" aria-hidden="true">' + ICON_GROUP + '</span>' +
+              '<span class="cal-menu-name">' + esc(g.name) + '</span>' +
+              '<span class="cal-menu-count">' + count + ' 人</span>' +
+            '</button>' +
+            '<button type="button" class="cal-plus" data-plus="' + g.id + '" aria-label="小组操作" aria-expanded="false" title="小组操作">+</button>' +
+          '</div>' +
+          '<div class="cal-group-actions" data-actions="' + g.id + '" hidden>' + actions + '</div>' +
+        '</div>'
+      )
+    }).join('')
+    menu.innerHTML =
+      '<button type="button" class="cal-menu-item' + (state.currentGroupId === null ? ' is-active' : '') + '" data-cal="personal" role="menuitem">' +
+        '<span class="cal-menu-ic" aria-hidden="true">' + ICON_PERSON + '</span>' +
+        '<span class="cal-menu-name">个人日历</span>' +
+        '<span class="cal-menu-count">仅自己</span>' +
+      '</button>' +
+      '<div class="cal-menu-sep"><span>我的小组</span>' + (state.groups.length ? '' : '<em>还没有小组</em>') + '</div>' +
+      rows +
+      '<div class="cal-menu-foot">' +
+        '<button type="button" class="cal-foot-btn cal-foot-btn--primary" id="group-create-btn">＋ 创建小组</button>' +
+        '<button type="button" class="cal-foot-btn" id="group-join-btn">加入邀请码</button>' +
+      '</div>'
+  }
+
+  function openCalMenu() {
+    $('#cal-menu').hidden = false
+    $('#cal-switch').classList.add('is-open')
+    $('#cal-switch-btn').setAttribute('aria-expanded', 'true')
+  }
+  function closeCalMenu() {
+    const menu = $('#cal-menu')
+    if (!menu || menu.hidden) return
+    menu.hidden = true
+    $('#cal-switch').classList.remove('is-open')
+    $('#cal-switch-btn').setAttribute('aria-expanded', 'false')
+  }
+  function toggleCalMenu() {
+    if ($('#cal-menu').hidden) openCalMenu()
+    else closeCalMenu()
+  }
+
+  async function switchCalendar(groupId) {
+    if (groupId != null && !state.groups.some((g) => g.id === groupId)) {
+      toast('小组不存在，或你已不在该小组中')
+      return
+    }
+    closeCalMenu()
+    if (state.currentGroupId === groupId) return
+    state.currentGroupId = groupId
+    renderSwitcher()
+    await loadTodos()
+    render()
+    if (state.uid) {
+      const g = currentGroup()
+      toast(g ? '已切换到小组「' + g.name + '」' : '已切换到个人日历')
+    }
+  }
+
+  function toggleGroupActions(gid) {
+    const target = $('.cal-group-actions[data-actions="' + gid + '"]')
+    const plus = $('.cal-plus[data-plus="' + gid + '"]')
+    if (!target || !plus) return
+    const willOpen = target.hidden
+    $$('.cal-group-actions').forEach((el) => { el.hidden = true })
+    $$('.cal-plus').forEach((el) => el.setAttribute('aria-expanded', 'false'))
+    if (willOpen) {
+      target.hidden = false
+      plus.setAttribute('aria-expanded', 'true')
+    }
+  }
+
+  /* ---------- 小组管理弹窗 ---------- */
+  function openCreateGroup() {
+    closeCalMenu()
+    if (!requireLogin()) return
+    $('#group-create-name').value = ''
+    $('#group-create-modal').hidden = false
+    setTimeout(() => $('#group-create-name').focus(), 80)
+  }
+
+  function openJoinGroup() {
+    closeCalMenu()
+    if (!requireLogin()) return
+    $('#group-join-code').value = ''
+    $('#group-join-modal').hidden = false
+    setTimeout(() => $('#group-join-code').focus(), 80)
+  }
+
+  function openRenameGroup(gid) {
+    const g = state.groups.find((x) => x.id === gid)
+    if (!g) return
+    closeCalMenu()
+    state.renameId = gid
+    $('#group-rename-name').value = g.name
+    $('#group-rename-modal').hidden = false
+    setTimeout(() => {
+      const el = $('#group-rename-name')
+      el.focus()
+      el.select()
+    }, 80)
+  }
+
+  function openInvite(gid) {
+    const g = state.groups.find((x) => x.id === gid)
+    if (!g) return
+    closeCalMenu()
+    $('#group-invite-name').textContent = g.name
+    $('#group-invite-code').textContent = g.invite_code || '------'
+    $('#group-invite-members').innerHTML = groupMembers(gid).map((m) => {
+      const name = m.display_name || (m.user_id === state.uid ? (myShortName() || '我') : '成员')
+      return '<span class="group-member-chip">' + esc(name) + (m.role === 'owner' ? '<b>组长</b>' : '') + '</span>'
+    }).join('')
+    $('#group-invite-modal').hidden = false
+  }
+
+  function openDeleteGroup(gid) {
+    const g = state.groups.find((x) => x.id === gid)
+    if (!g) return
+    closeCalMenu()
+    state.deleteId = gid
+    $('#group-delete-name').textContent = g.name
+    $('#group-delete-modal').hidden = false
+  }
+
+  let groupBusy = false
+  async function submitCreateGroup(e) {
+    e.preventDefault()
+    if (!requireLogin()) return
+    const name = $('#group-create-name').value.trim()
+    if (!name) { toast('请填写小组名称'); return }
+    if (groupBusy) return
+    groupBusy = true
+    try {
+      const row = await Cloud.createGroup(name, myShortName())
+      $('#group-create-modal').hidden = true
+      await loadGroups()
+      state.currentGroupId = row.id
+      await loadTodos()
+      renderSwitcher()
+      render()
+      toast('小组已创建：' + row.name)
+    } catch (error) {
+      toast('创建失败：' + (error.message || '请稍后重试'))
+    } finally {
+      groupBusy = false
+    }
+  }
+
+  async function submitJoinGroup(e) {
+    e.preventDefault()
+    if (!requireLogin()) return
+    const code = $('#group-join-code').value.replace(/\s+/g, '').toUpperCase()
+    if (!code) { toast('请输入邀请码'); return }
+    if (groupBusy) return
+    groupBusy = true
+    try {
+      const row = await Cloud.joinGroup(code, myShortName())
+      $('#group-join-modal').hidden = true
+      await loadGroups()
+      state.currentGroupId = row.id
+      await loadTodos()
+      renderSwitcher()
+      render()
+      toast('已加入小组「' + row.name + '」')
+    } catch (error) {
+      toast(error.message || '邀请码无效')
+    } finally {
+      groupBusy = false
+    }
+  }
+
+  async function submitRenameGroup(e) {
+    e.preventDefault()
+    const name = $('#group-rename-name').value.trim()
+    if (!name) { toast('请填写小组名称'); return }
+    if (state.renameId == null || groupBusy) return
+    groupBusy = true
+    try {
+      await Cloud.renameGroup(state.renameId, name)
+      $('#group-rename-modal').hidden = true
+      await loadGroups()
+      renderSwitcher()
+      render()
+      toast('已重命名为「' + name + '」')
+    } catch (error) {
+      toast(error.message || '重命名失败')
+    } finally {
+      groupBusy = false
+    }
+  }
+
+  async function confirmDeleteGroup() {
+    const gid = state.deleteId
+    if (gid == null || groupBusy) return
+    groupBusy = true
+    try {
+      await Cloud.deleteGroup(gid)
+      $('#group-delete-modal').hidden = true
+      if (state.currentGroupId === gid) state.currentGroupId = null
+      await loadGroups()
+      await loadTodos()
+      renderSwitcher()
+      render()
+      toast('小组已删除')
+    } catch (error) {
+      toast(error.message || '删除失败')
+    } finally {
+      groupBusy = false
+    }
+  }
+
+  async function leaveGroupFlow(gid) {
+    const g = state.groups.find((x) => x.id === gid)
+    const ok = window.confirm('确定退出小组「' + (g ? g.name : '') + '」吗？退出后将无法查看小组共享日程。')
+    if (!ok) return
+    try {
+      await Cloud.leaveGroup(gid, state.uid)
+      if (state.currentGroupId === gid) state.currentGroupId = null
+      await loadGroups()
+      await loadTodos()
+      renderSwitcher()
+      render()
+      toast('已退出小组')
+    } catch (error) {
+      toast(error.message || '退出失败')
+    }
+  }
+
+  async function copyInviteCode() {
+    const code = $('#group-invite-code').textContent.trim()
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(code)
+      } else {
+        const ta = document.createElement('textarea')
+        ta.value = code
+        ta.style.position = 'fixed'
+        ta.style.opacity = '0'
+        document.body.appendChild(ta)
+        ta.select()
+        document.execCommand('copy')
+        document.body.removeChild(ta)
+      }
+      toast('邀请码已复制')
+    } catch (error) {
+      toast('复制失败，请手动记录：' + code)
+    }
   }
 
   /* ---------- 节假日 / 节气展示 ---------- */
@@ -299,9 +650,12 @@
 
     if (detailed && items.length) {
       const shown = items.slice(0, 2)
-      let rows = shown.map((t) =>
-        '<div class="detail-item ' + t.priority + (t.status === 'done' ? ' is-done' : '') + '" title="' + esc(t.title) + '">' + esc(t.title) + '</div>'
-      ).join('')
+      let rows = shown.map((t) => {
+        const owner = state.currentGroupId != null
+          ? '<span class="detail-owner">' + esc(memberLabel(t.group_id, t.owner_id)) + '</span>'
+          : ''
+        return '<div class="detail-item ' + t.priority + (t.status === 'done' ? ' is-done' : '') + '" title="' + esc(t.title) + '">' + owner + esc(t.title) + '</div>'
+      }).join('')
       if (items.length > 2) rows += '<div class="detail-more">+' + (items.length - 2) + ' 项</div>'
       inner += '<div class="detail-items">' + rows + '</div>'
     } else if (items.length) {
@@ -374,7 +728,9 @@
     $('#day-num').textContent = d.getDate()
     $('#day-modal-title').textContent =
       d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 · 周' + WEEK[d.getDay()] + (sameDay(d, today) ? ' · 今天' : '')
-    $('#day-almanac').innerHTML = almanacChips(dateStr)
+    const g = currentGroup()
+    $('#day-almanac').innerHTML =
+      (g ? '<span class="al-chip al-chip--group">小组 · ' + esc(g.name) + '</span>' : '') + almanacChips(dateStr)
     syncPriorityPicker()
     renderTodoList()
     $('#day-modal').hidden = false
@@ -417,23 +773,36 @@
         '</li>'
       return
     }
-    list.innerHTML = items.map((t) =>
-      '<li class="todo-item ' + esc(t.priority) + (t.status === 'done' ? ' is-done' : '') + '" data-id="' + t.id + '">' +
-      '<label class="todo-check-wrap" aria-label="标记完成">' +
-      '<input type="checkbox" class="todo-check" ' + (t.status === 'done' ? 'checked' : '') + ' />' +
-      '<span class="todo-box"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6 9.5 3.6"/></svg></span>' +
-      '</label>' +
-      '<span class="todo-text">' + esc(t.title) + '</span>' +
-      '<span class="todo-badge">' + esc(PRIORITY[t.priority] || t.priority) + '</span>' +
-      '<button type="button" class="todo-del" title="删除" aria-label="删除">' +
-      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/></svg>' +
-      '</button>' +
-      '</li>'
-    ).join('')
+    const inGroup = state.currentGroupId != null
+    list.innerHTML = items.map((t) => {
+      const mine = t.owner_id === state.uid
+      const ownerChip = inGroup
+        ? '<span class="todo-owner' + (mine ? ' is-me' : '') + '">' + esc(memberLabel(t.group_id, t.owner_id)) + '</span>'
+        : ''
+      const delBtn = mine
+        ? '<button type="button" class="todo-del" title="删除" aria-label="删除">' +
+          '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/></svg>' +
+          '</button>'
+        : ''
+      return (
+        '<li class="todo-item ' + esc(t.priority) + (t.status === 'done' ? ' is-done' : '') + (mine ? '' : ' is-other') + '" data-id="' + t.id + '">' +
+        '<label class="todo-check-wrap" aria-label="标记完成">' +
+        '<input type="checkbox" class="todo-check" ' + (t.status === 'done' ? 'checked ' : '') + (mine ? '' : 'disabled ') + '/>' +
+        '<span class="todo-box"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6 9.5 3.6"/></svg></span>' +
+        '</label>' +
+        '<span class="todo-text">' + esc(t.title) + '</span>' +
+        ownerChip +
+        '<span class="todo-badge">' + esc(PRIORITY[t.priority] || t.priority) + '</span>' +
+        delBtn +
+        '</li>'
+      )
+    }).join('')
     list.querySelectorAll('.todo-item').forEach((li) => {
       const id = Number(li.dataset.id)
-      li.querySelector('.todo-check').addEventListener('change', (e) => toggleTodo(id, e.target.checked))
-      li.querySelector('.todo-del').addEventListener('click', () => removeTodo(id))
+      const check = li.querySelector('.todo-check')
+      const del = li.querySelector('.todo-del')
+      if (check && !check.disabled) check.addEventListener('change', (e) => toggleTodo(id, e.target.checked))
+      if (del) del.addEventListener('click', () => removeTodo(id))
     })
   }
 
@@ -442,7 +811,13 @@
     if (adding) return
     adding = true
     try {
-      await Cloud.insertTodo({ title, priority, todo_date: state.selectedDate, status: 'pending' })
+      await Cloud.insertTodo({
+        title,
+        priority,
+        todo_date: state.selectedDate,
+        status: 'pending',
+        group_id: state.currentGroupId,
+      })
       toast('已添加')
       await loadTodos(); render(); renderTodoList()
       if (state.uid) setTimeout(() => $('#todo-input').focus(), 60)
@@ -584,12 +959,50 @@
     $('#next-btn').addEventListener('click', () => step(1))
     $('#today-btn').addEventListener('click', () => { state.cursor = new Date(); loadTodos().then(render) })
 
+    $('#cal-switch-btn').addEventListener('click', toggleCalMenu)
+    $('#cal-menu').addEventListener('click', (e) => {
+      const target = e.target
+      const calBtn = target.closest('[data-cal]')
+      if (calBtn) {
+        switchCalendar(calBtn.dataset.cal === 'personal' ? null : Number(calBtn.dataset.gid))
+        return
+      }
+      const plus = target.closest('[data-plus]')
+      if (plus) { toggleGroupActions(Number(plus.dataset.plus)); return }
+      const act = target.closest('[data-gact]')
+      if (act) {
+        const gid = Number(act.dataset.gid)
+        const kind = act.dataset.gact
+        if (kind === 'rename') openRenameGroup(gid)
+        else if (kind === 'invite') openInvite(gid)
+        else if (kind === 'delete') openDeleteGroup(gid)
+        else if (kind === 'leave') leaveGroupFlow(gid)
+        return
+      }
+      if (target.closest('#group-create-btn')) { openCreateGroup(); return }
+      if (target.closest('#group-join-btn')) { openJoinGroup(); return }
+    })
+    $('#group-create-form').addEventListener('submit', submitCreateGroup)
+    $('#group-join-form').addEventListener('submit', submitJoinGroup)
+    $('#group-rename-form').addEventListener('submit', submitRenameGroup)
+    $('#group-delete-confirm').addEventListener('click', confirmDeleteGroup)
+    $('#group-invite-copy').addEventListener('click', copyInviteCode)
+    $('#group-join-code').addEventListener('input', (e) => {
+      const pos = e.target.selectionStart
+      e.target.value = e.target.value.replace(/\s+/g, '').toUpperCase()
+      if (pos != null) e.target.setSelectionRange(pos, pos)
+    })
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#cal-switch')) closeCalMenu()
+    })
+
     $('#settings-btn').addEventListener('click', openSettings)
     $('#settings-save').addEventListener('click', saveSettings)
     $('#settings-logout').addEventListener('click', async () => {
       await Cloud.signOut()
       state.session = null; state.uid = null; state.todos = []
-      renderAuth(); render()
+      state.groups = []; state.members = {}; state.currentGroupId = null
+      renderAuth(); renderSwitcher(); render()
       $('#settings-modal').hidden = true
       toast('已退出登录')
     })
@@ -621,7 +1034,7 @@
         await Cloud.verifyCode(email, token)
         $('#login-modal').hidden = true
         toast('登录成功')
-        await initSession(); await loadSettings(); await loadTodos(); render()
+        await initSession(); await loadSettings(); await loadGroups(); await loadTodos(); render(); renderSwitcher()
       } catch (error) { toast(error.message) }
       void otpPending
     })
@@ -645,7 +1058,10 @@
     $$('[data-close]').forEach((b) => b.addEventListener('click', () => { $('#' + b.dataset.close).hidden = true }))
     $$('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.hidden = true }))
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') $$('.modal').forEach((m) => { m.hidden = true })
+      if (e.key === 'Escape') {
+        if (!$('#cal-menu').hidden) { closeCalMenu(); return }
+        $$('.modal').forEach((m) => { m.hidden = true })
+      }
     })
     $('#avatar-btn').addEventListener('click', openSettings)
     document.addEventListener('visibilitychange', () => { if (!document.hidden) startHeroClock() })
@@ -664,8 +1080,10 @@
     startHeroClock()
     await initSession()
     await loadSettings()
+    await loadGroups()
     await loadTodos()
     render()
+    renderSwitcher()
   }
 
   boot()

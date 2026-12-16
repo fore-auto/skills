@@ -1,4 +1,4 @@
-# 星野日历 · 全流程 P0–P7
+# 汐玥日历 · 全流程 P0–P7
 
 本文是阶段执行的细节手册。每阶段给出「做什么 → 怎么验 → 产出」，失败即停在当阶段、不带病进入下一步。
 
@@ -25,7 +25,7 @@ HERO 背景：<默认 SVG 场景 / 渐变预设 / ImageGen 提示词 + 是否实
 
 ## P2 · 建库
 
-见 `schema.md`。产出：todos / settings 两表 + 8 条 RLS 策略 + 往返验证通过。
+见 `schema.md`。产出：todos / settings / groups / group_members 四表 + 4 个 SECURITY DEFINER 函数（helper + 创建/加入 RPC）+ RLS 策略 + 个人/小组往返验证通过。
 
 ## P3 · HERO 背景（可选）
 
@@ -58,10 +58,12 @@ cd <目标目录> && python3 -m http.server <端口> --bind 127.0.0.1
 | 详视图 | 格子加高（有数据时显示条目、优先级左边框色） |
 | 设置弹窗 | 四个 HERO 选项（默认/晨光/青岚/暮云）、URL 输入、上传、默认视图、宠物开关、**农历开关**、保存/退出；关农历保存后日期格与弹窗农历隐藏 |
 | 宠物 | 右下角奶白小猫 SVG、点击气泡、可拖拽、reduced-motion 下静态 |
+| 小组下拉 | 工具栏左侧「个人日历」胶囊：点开含个人日历、我的小组（名称+人数）、`＋ 创建小组`、`加入邀请码`；未登录点创建/加入弹登录提示；小组项右侧 `＋` 展开组长 `重命名/邀请码/删除`（成员为 `邀请码/退出小组`） |
+| 小组流程 | 创建小组后自动切到该小组；邀请码弹窗显示 6 位大字码 + 复制 + 成员列表；加入邀请码支持小写自动转大写；小组日历中其他成员的 TODO 带 `成员名` 胶囊、勾选框禁用、无删除按钮，自己的 TODO 带 `我` 胶囊可勾选/删除；切回个人日历不显示小组 TODO |
 | TODO 弹窗 | 未登录提示「请先登录」；登录后有列表/勾选/删除/新增（内容+优先级）；**输入聚焦时只有提亮 + 柔和暖边，无整圈描边/ring** |
 | 空态 | 未登录时底部提示「登录后即可记录 TODO」 |
 
-**数据库往返验证**（独立于浏览器，用 db_exec_sql）：见 `schema.md` 的往返验证段——INSERT 两条 → SELECT 读回 → UPDATE 一条的 status/note → 读回 → DELETE → count=0。测试数据 owner_id 用固定哨兵值（如 `test-owner-smoke`），验完清理。
+**数据库往返验证**（独立于浏览器，用 db_exec_sql）：见 `schema.md` 的往返验证段——个人表 INSERT→SELECT→UPDATE→DELETE→count=0；小组用单个 `DO $$` 事务模拟 A/B 两用户（`set_config('request.jwt.claim.sub')` + `set_config('role','authenticated',true)`）断言共享读、只读他人 TODO、仅组长可改名删组、删组级联，最后 `RAISE EXCEPTION 'SMOKE_ALL_PASS'` 回滚，库不留数据。测试数据 owner_id 用固定哨兵值（如 `test-owner-smoke`），验完清理。
 
 ## P6 · 发布
 
@@ -90,8 +92,8 @@ cd <目标目录> && python3 -m http.server <端口> --bind 127.0.0.1
 
 1. 两问已征询（HERO 方案已确认；若走 ImageGen 成本已告知）。
 2. 云服务 billingStatus=normal、provisionStatus=assigned。
-3. 两表 + RLS 8 条精确就位，往返 CRUD 通过、测试数据清零。
-4. 三视图 + 设置 + 宠物 + TODO 弹窗浏览器核对通过。
+3. 四表 + 函数 + RLS 策略精确就位，个人/小组往返通过、测试数据清零。
+4. 三视图 + 设置 + 宠物 + TODO 弹窗 + 小组下拉/创建/加入/邀请码/共享查看浏览器核对通过。
 5. 已发布、shareLink 可访问、`.genie` 的 entryHtml 已写。
 6. 定时助手 ACTIVE、下次运行时刻正确、prompt 自包含。
 7. 文案无广告法敏感词、AI 生成图如实标注。

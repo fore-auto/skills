@@ -1,4 +1,4 @@
-# 星野日历 · 每日定时行程助手
+# 汐玥日历 · 每日定时行程助手
 
 用 `automation_update` 创建 recurring 任务。这是「日历应用」区别于普通 TODO 列表的核心：每天自动检查当天 TODO、给出行程安排、对重要事项自主创建提前提醒并回写状态。
 
@@ -7,7 +7,7 @@
 | 字段 | 值 |
 |---|---|
 | mode | `create` |
-| name | `星野日历 · 每日 HH:MM 行程安排与重要事项提醒` |
+| name | `汐玥日历 · 每日 HH:MM 行程安排与重要事项提醒` |
 | scheduleType | `recurring` |
 | rrule | `FREQ=DAILY;BYHOUR=<H>;BYMINUTE=<M>`（按用户选择，如 08:00 → `FREQ=DAILY;BYHOUR=8;BYMINUTE=0`） |
 | status | `ACTIVE` |

@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f5f2ec" />
-    <meta name="description" content="星野日历 · 把每一天安排得恰到好处" />
-    <title>星野日历 · Stellar</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e53e3e'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23fffdf8' font-family='sans-serif'%3E%E6%98%9F%3C/text%3E%3C/svg%3E" />
+    <meta name="description" content="汐玥日历 · 把每一天安排得恰到好处" />
+    <title>汐玥日历 · XIYUE</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e53e3e'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23fffdf8' font-family='sans-serif'%3E%E6%B1%90%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="assets/styles.css" />
   </head>
   <body>
@@ -40,9 +40,9 @@
       <div class="hero-inner">
         <div class="hero-top">
           <div class="brand">
-            <span class="brand-mark">星</span>
-            <span class="brand-name">星野日历</span>
-            <span class="brand-sub">STELLAR · 每日行程</span>
+            <span class="brand-mark">汐</span>
+            <span class="brand-name">汐玥日历</span>
+            <span class="brand-sub">XIYUE · 每日行程</span>
           </div>
           <div class="hero-actions">
             <button type="button" class="icon-btn" id="settings-btn" aria-label="设置" title="设置">
@@ -91,10 +91,24 @@
     <!-- 主体 -->
     <main class="wrap">
       <div class="toolbar">
-        <div class="view-switch" role="tablist" aria-label="视图切换">
-          <button type="button" class="tab" data-view="year" role="tab">年</button>
-          <button type="button" class="tab is-active" data-view="month" role="tab">月</button>
-          <button type="button" class="tab" data-view="detail" role="tab">详</button>
+        <div class="toolbar-left">
+          <!-- 日历范围切换：个人日历 / 小组日历 -->
+          <div class="cal-switch" id="cal-switch">
+            <button type="button" class="cal-switch-btn" id="cal-switch-btn" aria-haspopup="menu" aria-expanded="false" aria-label="切换日历">
+              <span class="cal-switch-ic" id="cal-switch-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-5.8 7-5.8s6.4 2 7 5.8"/></svg>
+              </span>
+              <span class="cal-switch-name" id="cal-switch-name">个人日历</span>
+              <span class="cal-switch-meta" id="cal-switch-meta"></span>
+              <svg class="cal-switch-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="cal-menu" id="cal-menu" role="menu" hidden></div>
+          </div>
+          <div class="view-switch" role="tablist" aria-label="视图切换">
+            <button type="button" class="tab" data-view="year" role="tab">年</button>
+            <button type="button" class="tab is-active" data-view="month" role="tab">月</button>
+            <button type="button" class="tab" data-view="detail" role="tab">详</button>
+          </div>
         </div>
         <div class="period-nav">
           <button type="button" class="nav-btn" id="prev-btn" aria-label="上一个">‹</button>
@@ -112,7 +126,7 @@
       </div>
     </main>
 
-    <footer class="footer">星野日历 · 数据保存在你自己的云端空间</footer>
+    <footer class="footer">汐玥日历 · 数据保存在你自己的云端空间</footer>
 
     <!-- 日期 TODO 弹窗 -->
     <div class="modal modal--sheet" id="day-modal" hidden>
@@ -148,6 +162,84 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- 创建小组弹窗 -->
+    <div class="modal" id="group-create-modal" hidden>
+      <div class="modal-card modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="group-create-title">
+        <button type="button" class="modal-close" data-close="group-create-modal" aria-label="关闭">×</button>
+        <div class="modal-head"><h2 id="group-create-title">创建小组</h2></div>
+        <form class="group-form" id="group-create-form">
+          <label class="group-label" for="group-create-name">小组名称</label>
+          <input type="text" class="group-input" id="group-create-name" maxlength="30" placeholder="例如：周末登山小队" autocomplete="off" />
+          <p class="group-note">创建后你成为组长，组员可以看到小组日历里所有人的日程。</p>
+          <div class="group-form-actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-close="group-create-modal">取消</button>
+            <button type="submit" class="btn btn--primary btn--sm">创建</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 加入小组弹窗 -->
+    <div class="modal" id="group-join-modal" hidden>
+      <div class="modal-card modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="group-join-title">
+        <button type="button" class="modal-close" data-close="group-join-modal" aria-label="关闭">×</button>
+        <div class="modal-head"><h2 id="group-join-title">加入小组</h2></div>
+        <form class="group-form" id="group-join-form">
+          <label class="group-label" for="group-join-code">邀请码</label>
+          <input type="text" class="group-input group-input--code" id="group-join-code" maxlength="12" placeholder="6 位邀请码" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <p class="group-note">向组长或组员索取邀请码，加入后即可查看小组共享日历。</p>
+          <div class="group-form-actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-close="group-join-modal">取消</button>
+            <button type="submit" class="btn btn--primary btn--sm">加入</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 重命名小组弹窗 -->
+    <div class="modal" id="group-rename-modal" hidden>
+      <div class="modal-card modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="group-rename-title">
+        <button type="button" class="modal-close" data-close="group-rename-modal" aria-label="关闭">×</button>
+        <div class="modal-head"><h2 id="group-rename-title">重命名小组</h2></div>
+        <form class="group-form" id="group-rename-form">
+          <label class="group-label" for="group-rename-name">新的小组名称</label>
+          <input type="text" class="group-input" id="group-rename-name" maxlength="30" autocomplete="off" />
+          <div class="group-form-actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-close="group-rename-modal">取消</button>
+            <button type="submit" class="btn btn--primary btn--sm">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 小组邀请码弹窗 -->
+    <div class="modal" id="group-invite-modal" hidden>
+      <div class="modal-card modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="group-invite-title">
+        <button type="button" class="modal-close" data-close="group-invite-modal" aria-label="关闭">×</button>
+        <div class="modal-head"><h2 id="group-invite-title">小组邀请码</h2></div>
+        <div class="invite-box">
+          <div class="invite-group-name" id="group-invite-name">—</div>
+          <div class="invite-code" id="group-invite-code">------</div>
+          <button type="button" class="btn btn--primary btn--sm" id="group-invite-copy">复制邀请码</button>
+        </div>
+        <p class="group-note">让朋友在「汐玥日历 → 个人日历下拉 → 加入邀请码」中输入这串码，即可加入小组并查看所有成员的日程。</p>
+        <div class="group-members" id="group-invite-members"></div>
+      </div>
+    </div>
+
+    <!-- 删除小组确认弹窗 -->
+    <div class="modal" id="group-delete-modal" hidden>
+      <div class="modal-card modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="group-delete-title">
+        <button type="button" class="modal-close" data-close="group-delete-modal" aria-label="关闭">×</button>
+        <div class="modal-head"><h2 id="group-delete-title">删除小组</h2></div>
+        <p class="group-warn">确定删除「<b id="group-delete-name">—</b>」吗？小组内所有成员和日程都会一并删除，且无法恢复。</p>
+        <div class="group-form-actions">
+          <button type="button" class="btn btn--ghost btn--sm" data-close="group-delete-modal">取消</button>
+          <button type="button" class="btn btn--danger btn--sm" id="group-delete-confirm">删除小组</button>
+        </div>
       </div>
     </div>
 
@@ -199,7 +291,7 @@
     <div class="modal" id="login-modal" hidden>
       <div class="modal-card modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="login-title">
         <button type="button" class="modal-close" data-close="login-modal" aria-label="关闭">×</button>
-        <div class="modal-head"><h2 id="login-title">登录星野日历</h2></div>
+        <div class="modal-head"><h2 id="login-title">登录汐玥日历</h2></div>
         <div class="login-methods">
           <button type="button" class="btn btn--oauth" data-oauth="workbuddy">WorkBuddy 账号登录</button>
           <button type="button" class="btn btn--oauth" data-oauth="wechat">微信扫码登录</button>
