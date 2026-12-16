@@ -139,6 +139,7 @@ python3 scripts/init_project.py <目标目录> \
 | 主题主色 / 质感 | `assets/styles.css` 顶部 `:root`（`--accent` 等） | 换主色只改 `--accent / --accent-strong / --accent-ink / --accent-soft`；磨砂强弱改各处 `backdrop-filter` 的 blur 值与表面透明度 |
 | HERO 背景 | 页面右上角设置齿轮；`index.html` 的 `.hero-art` SVG、`app.js` 的 `HERO_PRESETS` | 即时可切 默认/晨光/青岚/暮云、填图片 URL、上传图片；想换插画改 SVG 或再加一个预设键 |
 | 品牌名 / 文案 | `index.html` 的 `<title>`、`.brand-name`、`.brand-sub`、问候语 | 批量换默认名可重跑 `init_project.py --name "新名字"` |
+| 页脚署名 | `index.html` `footer.footer`：`此应用由技能 <a class="footer-link">日历应用</a> 自动创建，数据保存在您自己的云端空间`，链接指向本技能分享页；`styles.css` `.footer-link` | 换技能分享链接改 `href`；新项目落地时可保留或替换为自己技能的分享页 |
 | 静态资源缓存 | `index.html` 里 `assets/*.js`、`assets/styles.css`、`config.js` 的 `?v=` 版本号 | 每次改 JS/CSS 必须递增（如 `?v=20261216b`），否则用户浏览器/线上会继续跑旧 `cloud.js`，表现为 `Cloud.xxx is not a function` |
 | 节假日 / 节气 | `assets/almanac.js` | 按现有 2025–2027 条目格式追加新年份的 `OFF_RANGES / WORKDAYS / FESTIVALS / TERMS`，未收录年份自动按普通日显示 |
 | 农历 | `assets/lunar.js`；设置齿轮「农历」开关（`settings.show_lunar`） | 1900–2050 逐月大小月事实表，超范围自动不显示；要扩展年份重算 `YEAR_CODES`；开关只影响展示不删数据 |
