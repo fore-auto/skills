@@ -116,10 +116,23 @@
   - `syncMusicState()` 同时更新播放图标、封面旋转、宠物 `.pet--playing`、静音图标、列表高亮与均衡条。
 - 响应式 ≤720px：`.music-playlist { max-height: 32vh; }`、`.music-volume { flex-basis: 104px; }`；弹窗本体居中不抽屉化。
 
+## 倒计时屏锁（点击 HERO 时钟开启）
+
+- 入口：HERO 时钟胶囊 `.hero-clock`（`#hero-clock`，`role="button" tabindex="0"`，hover 提亮上浮、`:focus-visible` 朱砂描边）；点击或 Enter/Space 调 `openCountdownModal()`。
+- 设置弹窗 `#countdown-modal` → `.modal-card.countdown-card`（max-width 400）：头部标题「倒计时」+ 右侧实时预览 `.cd-picked`（`MM:SS` 朱砂字，`padding-right: 34px` 避开关闭按钮）；提示文案；`.cd-picker` 内 `分`/`秒` 两列滚轮 + 中央冒号。
+- 滚轮 `.cd-wheel`：原生纵向滚动 + `scroll-snap-type: y mandatory`，每项 `.cd-wheel-item` 高 44px（常量 `CD_ITEM_H`），容器高 220px、上下 padding 88px 使首尾也能居中；`scroll-snap-align: center`；隐藏滚动条，上下边缘用 `mask-image` 渐隐；选中项 `.is-active` 朱砂色 `24px/800`，其余墨灰 `17px/600`；背后 `.cd-wheel-wrap::before` 画 44px 磨砂选中带。值 0–59 两位数补零，滚动事件同步 `syncWheel()` 更新取值与预览；点击某项 `scrollTo({ behavior: 'smooth' })`；聚焦后支持 ↑↓（±1）、PageUp/PageDown（±5）、Home/End。
+- 快捷胶囊 `.cd-preset`：1 / 5 / 10 / 15 / 25 分钟，一键设值并平滑滚轮定位；当前时长命中的胶囊 `.is-active` 朱砂底。
+- 操作：`取消` 走通用 `[data-close]`；`#countdown-start` 调 `startCountdown()`——以 `syncWheel` 读取滚轮实际停留值，总时长 ≤ 0 时 toast「请先滚动选择大于 0 的倒计时时长」并保持弹窗；开始时把 `分:秒` 存入 `localStorage.xiyue_countdown_last`（下次打开恢复）。
+- 屏锁 `.lock-screen`（`position: fixed; inset: 0; z-index: 300`，高于 `.modal` 50 与 `.toast` 80；`body.is-locked { overflow: hidden }`、遮罩 `touch-action: none`）：深色径向朱砂光晕 + 缓慢呼吸光斑 `.lock-screen::before`；内容 `.lock-inner` 居中：脉冲红点徽标「倒计时中 · 屏幕已锁定」→ `.lock-dial`（`min(76vw, 286px)` 正方形，SVG 环 `r=108` 双圆：轨道 `rgba(255,255,255,.1)` + 朱砂进度条 `stroke-dashoffset` 随经过时间从 0 走到整圈 `2πr`，带红色 drop-shadow）内嵌大号 `.lock-time`（`clamp(48px, 15vw, 74px)`、`tabular-nums`）→ 副提示「保持专注，结束后将自动弹出宠物音乐盒」→ `#lock-hold` `.lock-hold` 胶囊按钮（内层 `.lock-hold-fill` 从左到右按长按进度填充朱砂渐变，文字 `长按 1.5 秒解除锁定`）。
+- 状态机（`app.js` 倒计时段）：`countdown = { minutes, seconds, total, endAt, timer, active, holding, ... }`；`startCountdown()` 记录 `endAt = Date.now() + total*1000`、锁定 body、显示遮罩、尽量 `document.documentElement.requestFullscreen()`（被拒/不支持忽略，成功后退出时负责退出全屏）；`tickCountdown()` 200ms 间隔按 `endAt - Date.now()` 重算剩余（后台节流回来仍准确）更新时间/环/`document.title = '⏳ MM:SS · 汐玥日历'`；`remainMs <= 0` → `finishCountdown()`：停表、`releaseLock()`（恢复标题、退出全屏、`.is-out` 淡出 340ms 后 `hidden`、解锁 body）→ `openMusicPlayer()` 弹出音乐盒，已载入曲目则自动续播/首播 → toast「倒计时结束 · 已弹出宠物音乐盒」。
+- 解除锁定：长按 `#lock-hold` 1.5 秒（`CD_HOLD_MS`，`pointerdown` 起 30ms 间隔按 `performance.now()` 更新填充；达到阈值或在 `pointerup` 时已满 1.5 秒即 `cancelCountdown()`；提前松手归零不取消；键盘 Enter/Space 直接取消）；取消后淡出遮罩、恢复标题与滚动、toast「已解除锁定，倒计时已取消」。锁定期间 Esc 不关闭屏锁（`.lock-screen` 不用 `.modal` 类），也不响应遮罩点击。
+- 响应式 ≤720px：`.cd-wheel-wrap` 宽 86px、`.cd-picker` gap 8px；`.lock-dial` `min(78vw, 262px)`、`.lock-time` `clamp(46px, 17vw, 68px)`。
+- 动效可降级：`prefers-reduced-motion` 下滚动定位改即时 `scrollTop`（`setWheelValue` 检测 matchMedia），呼吸/淡入淡出由全局规则压到极短。
+
 ## 响应式与可访问性
 
 - ≤900px：品牌副标题与工具栏提示隐藏。
 - ≤720px：HERO 内边距收窄、标题间距压缩、SVG 场景降透明；视图切换与导航压缩；日历格 gap 4px、min-height 64px；年视图改 2 列；宠物缩小到 66px；弹窗底部抽屉化。
-- 关键控件带 `aria-label`/`role`，弹窗 `role="dialog" aria-modal="true"`，Esc 关闭，点遮罩关闭；按钮/下拉用 `:focus-visible` 朱砂描边，文本输入框不加外描边（由容器聚焦态承担，避免重影）。
+- 关键控件带 `aria-label`/`role`（时钟 `role="button"`、滚轮 `role="listbox"` + 选项 `role="option"`/`aria-selected`、屏锁 `role="dialog" aria-modal="true"`），弹窗 `role="dialog" aria-modal="true"`，Esc 关闭，点遮罩关闭；按钮/下拉用 `:focus-visible` 朱砂描边，文本输入框不加外描边（由容器聚焦态承担，避免重影）。
 - 移动端 `backdrop-filter` 较重，注意只给面板级元素（卡片/弹窗/胶囊）加，不要给 42 个日期格逐个加。
 - 文案禁「最/第一/保证/独家」；宠物与背景是装饰，不承载关键信息。

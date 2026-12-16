@@ -1163,6 +1163,309 @@
     })
   }
 
+  /* ---------- 倒计时（点击时间开启） ---------- */
+  const CD_ITEM_H = 44
+  const CD_HOLD_MS = 1500
+  const CD_RING_LEN = 2 * Math.PI * 108
+  const countdown = {
+    minutes: 5,
+    seconds: 0,
+    total: 0,
+    endAt: 0,
+    timer: 0,
+    active: false,
+    holding: false,
+    holdStart: 0,
+    holdTimer: 0,
+    prevTitle: '',
+    ownsFullscreen: false,
+  }
+
+  function fmtCountdown(totalSec) {
+    const s = Math.max(0, Math.round(totalSec))
+    return pad(Math.floor(s / 60)) + ':' + pad(s % 60)
+  }
+
+  function renderCountdownPicked() {
+    const el = $('#countdown-picked')
+    if (el) el.textContent = pad(countdown.minutes) + ':' + pad(countdown.seconds)
+    const total = countdown.minutes * 60 + countdown.seconds
+    $$('.cd-preset').forEach((b) => {
+      b.classList.toggle('is-active', Number(b.dataset.cdMin) * 60 + Number(b.dataset.cdSec) === total)
+    })
+  }
+
+  function buildCountdownWheel(el, max) {
+    let html = ''
+    for (let i = 0; i <= max; i++) {
+      html += '<div class="cd-wheel-item" role="option" data-val="' + i + '" aria-selected="false">' + pad(i) + '</div>'
+    }
+    el.innerHTML = html
+  }
+
+  function paintWheel(el, idx) {
+    for (let i = 0; i < el.children.length; i++) {
+      const child = el.children[i]
+      const on = i === idx
+      if (child.classList.contains('is-active') !== on) {
+        child.classList.toggle('is-active', on)
+        child.setAttribute('aria-selected', on ? 'true' : 'false')
+      }
+    }
+  }
+
+  function syncWheel(el, key) {
+    const idx = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / CD_ITEM_H)))
+    paintWheel(el, idx)
+    if (key && countdown[key] !== idx) {
+      countdown[key] = idx
+      renderCountdownPicked()
+    }
+    return idx
+  }
+
+  function setWheelValue(el, val, smooth) {
+    const idx = Math.max(0, Math.min(el.children.length - 1, val))
+    const top = idx * CD_ITEM_H
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (smooth && !reduce && el.scrollTo) el.scrollTo({ top: top, behavior: 'smooth' })
+    else el.scrollTop = top
+    paintWheel(el, idx)
+  }
+
+  function openCountdownModal() {
+    closeCalMenu()
+    $('#countdown-modal').hidden = false
+    renderCountdownPicked()
+    // 立即按已选时长定位滚轮（弹窗显示后同步布局，避免依赖异步帧）
+    setWheelValue($('#cd-minute'), countdown.minutes, false)
+    setWheelValue($('#cd-second'), countdown.seconds, false)
+  }
+
+  function tickCountdown() {
+    if (!countdown.active) return
+    const remainMs = Math.max(0, countdown.endAt - Date.now())
+    const remainSec = Math.ceil(remainMs / 1000)
+    const text = fmtCountdown(remainSec)
+    const timeEl = $('#lock-time')
+    if (timeEl && timeEl.textContent !== text) timeEl.textContent = text
+    const totalMs = countdown.total * 1000
+    const elapsed = Math.min(1, Math.max(0, 1 - remainMs / totalMs))
+    const bar = $('#lock-ring-bar')
+    if (bar) {
+      bar.style.strokeDasharray = String(CD_RING_LEN)
+      bar.style.strokeDashoffset = String(CD_RING_LEN * elapsed)
+    }
+    document.title = '⏳ ' + text + ' · 汐玥日历'
+    if (remainMs <= 0) finishCountdown()
+  }
+
+  function stopCountdownHold() {
+    countdown.holding = false
+    clearInterval(countdown.holdTimer)
+    countdown.holdTimer = 0
+    const hold = $('#lock-hold')
+    if (hold) hold.classList.remove('is-holding')
+    const fill = $('#lock-hold-fill')
+    if (fill) fill.style.width = '0%'
+  }
+
+  function releaseLock() {
+    stopCountdownHold()
+    document.body.classList.remove('is-locked')
+    if (countdown.prevTitle) document.title = countdown.prevTitle
+    if (countdown.ownsFullscreen && document.fullscreenElement && document.exitFullscreen) {
+      try {
+        const p = document.exitFullscreen()
+        if (p && typeof p.catch === 'function') p.catch(() => {})
+      } catch (e) {}
+    }
+    countdown.ownsFullscreen = false
+    const lock = $('#lock-screen')
+    if (lock) {
+      lock.classList.add('is-out')
+      setTimeout(() => {
+        lock.hidden = true
+        lock.classList.remove('is-out')
+      }, 340)
+    }
+  }
+
+  function finishCountdown() {
+    if (!countdown.active) return
+    countdown.active = false
+    clearInterval(countdown.timer)
+    countdown.timer = 0
+    releaseLock()
+    // 倒计时结束 → 弹出宠物音乐盒
+    openMusicPlayer()
+    if (music.tracks.length) {
+      if (music.index < 0) loadMusicTrack(0, true)
+      else if (music.audio && music.audio.paused) playMusicAudio()
+    }
+    toast('倒计时结束 · 已弹出宠物音乐盒')
+  }
+
+  function cancelCountdown() {
+    if (!countdown.active) return
+    countdown.active = false
+    clearInterval(countdown.timer)
+    countdown.timer = 0
+    releaseLock()
+    toast('已解除锁定，倒计时已取消')
+  }
+
+  function startCountdown() {
+    // 以滚轮实际停留位置为准，避免缓动滚动过程中取值滞后
+    syncWheel($('#cd-minute'), 'minutes')
+    syncWheel($('#cd-second'), 'seconds')
+    const total = countdown.minutes * 60 + countdown.seconds
+    if (total <= 0) { toast('请先滚动选择大于 0 的倒计时时长'); return }
+    $('#countdown-modal').hidden = true
+    try { localStorage.setItem('xiyue_countdown_last', countdown.minutes + ':' + countdown.seconds) } catch (e) {}
+    countdown.total = total
+    countdown.endAt = Date.now() + total * 1000
+    countdown.active = true
+    countdown.prevTitle = document.title
+    document.body.classList.add('is-locked')
+    const lock = $('#lock-screen')
+    lock.hidden = false
+    lock.classList.remove('is-out')
+    const bar = $('#lock-ring-bar')
+    if (bar) {
+      bar.style.strokeDasharray = String(CD_RING_LEN)
+      bar.style.strokeDashoffset = '0'
+    }
+    // 尽量进入全屏锁定；不支持或被拒绝时仍保留屏锁遮罩
+    const root = document.documentElement
+    if (root.requestFullscreen && !document.fullscreenElement) {
+      try {
+        const p = root.requestFullscreen()
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (countdown.active) countdown.ownsFullscreen = true
+            else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {})
+          }).catch(() => {})
+        }
+      } catch (e) {}
+    }
+    tickCountdown()
+    clearInterval(countdown.timer)
+    countdown.timer = setInterval(tickCountdown, 200)
+  }
+
+  function initCountdown() {
+    const minEl = $('#cd-minute')
+    const secEl = $('#cd-second')
+    if (!minEl || !secEl) return
+    buildCountdownWheel(minEl, 59)
+    buildCountdownWheel(secEl, 59)
+
+    // 恢复上次使用的时长
+    let saved = ''
+    try { saved = localStorage.getItem('xiyue_countdown_last') || '' } catch (e) {}
+    const m = /^(\d{1,2}):(\d{1,2})$/.exec(saved)
+    if (m) {
+      const mm = Math.min(59, Number(m[1]))
+      const ss = Math.min(59, Number(m[2]))
+      if (mm * 60 + ss > 0) { countdown.minutes = mm; countdown.seconds = ss }
+    } else {
+      countdown.minutes = 5
+      countdown.seconds = 0
+    }
+    renderCountdownPicked()
+
+    const bindWheel = (el, key) => {
+      el.addEventListener('scroll', () => syncWheel(el, key), { passive: true })
+      el.addEventListener('click', (e) => {
+        const item = e.target.closest('.cd-wheel-item')
+        if (!item) return
+        const val = Number(item.dataset.val)
+        setWheelValue(el, val, true)
+        countdown[key] = val
+        renderCountdownPicked()
+      })
+      el.addEventListener('keydown', (e) => {
+        let delta = 0
+        if (e.key === 'ArrowUp') delta = -1
+        else if (e.key === 'ArrowDown') delta = 1
+        else if (e.key === 'PageUp') delta = -5
+        else if (e.key === 'PageDown') delta = 5
+        else if (e.key === 'Home' || e.key === 'End') {
+          e.preventDefault()
+          const v = e.key === 'Home' ? 0 : el.children.length - 1
+          setWheelValue(el, v, true)
+          countdown[key] = v
+          renderCountdownPicked()
+          return
+        }
+        if (!delta) return
+        e.preventDefault()
+        const next = Math.max(0, Math.min(el.children.length - 1, countdown[key] + delta))
+        setWheelValue(el, next, true)
+        countdown[key] = next
+        renderCountdownPicked()
+      })
+    }
+    bindWheel(minEl, 'minutes')
+    bindWheel(secEl, 'seconds')
+
+    $$('.cd-preset').forEach((b) => b.addEventListener('click', () => {
+      countdown.minutes = Number(b.dataset.cdMin)
+      countdown.seconds = Number(b.dataset.cdSec)
+      renderCountdownPicked()
+      setWheelValue(minEl, countdown.minutes, true)
+      setWheelValue(secEl, countdown.seconds, true)
+    }))
+
+    const startBtn = $('#countdown-start')
+    if (startBtn) startBtn.addEventListener('click', startCountdown)
+
+    // 长按解除锁定
+    const hold = $('#lock-hold')
+    const fill = $('#lock-hold-fill')
+    if (hold && fill) {
+      const holdStep = () => {
+        if (!countdown.holding) return
+        const p = Math.min(1, (performance.now() - countdown.holdStart) / CD_HOLD_MS)
+        fill.style.width = (p * 100) + '%'
+        if (p >= 1) cancelCountdown()
+      }
+      hold.addEventListener('pointerdown', (e) => {
+        if (!countdown.active) return
+        e.preventDefault()
+        if (hold.setPointerCapture) { try { hold.setPointerCapture(e.pointerId) } catch (err) {} }
+        countdown.holding = true
+        countdown.holdStart = performance.now()
+        hold.classList.add('is-holding')
+        clearInterval(countdown.holdTimer)
+        countdown.holdTimer = setInterval(holdStep, 30)
+        holdStep()
+      })
+      hold.addEventListener('pointerup', () => {
+        if (countdown.active && countdown.holding && performance.now() - countdown.holdStart >= CD_HOLD_MS) cancelCountdown()
+        else stopCountdownHold()
+      })
+      hold.addEventListener('pointercancel', stopCountdownHold)
+      hold.addEventListener('lostpointercapture', stopCountdownHold)
+      window.addEventListener('pointerup', () => {
+        if (!countdown.holding) return
+        if (countdown.active && performance.now() - countdown.holdStart >= CD_HOLD_MS) cancelCountdown()
+        else stopCountdownHold()
+      })
+      hold.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        if (!countdown.active || e.repeat) return
+        e.preventDefault()
+        cancelCountdown()
+      })
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (countdown.active) tickCountdown()
+    })
+  }
+
   /* ---------- 事件绑定 ---------- */
   function bindEvents() {
     $$('.tab').forEach((tab) => tab.addEventListener('click', () => {
@@ -1280,6 +1583,13 @@
       }
     })
     $('#avatar-btn').addEventListener('click', openSettings)
+    const heroClock = $('#hero-clock')
+    if (heroClock) {
+      heroClock.addEventListener('click', openCountdownModal)
+      heroClock.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCountdownModal() }
+      })
+    }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) startHeroClock() })
   }
 
@@ -1293,6 +1603,7 @@
   async function boot() {
     bindEvents()
     initMusicPlayer()
+    initCountdown()
     initPet()
     startHeroClock()
     await initSession()
